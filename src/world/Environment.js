@@ -272,10 +272,10 @@ export class Environment {  constructor(worldGroup, collection) {
         varying float vA;
         void main(){
           vec3 p = position;
-          p.x += sin(uTime * 0.14 + aSeed * 40.0) * 6.0;
-          p.y += cos(uTime * 0.11 + aSeed * 60.0) * 6.0;
-          p.z += sin(uTime * 0.09 + aSeed * 80.0) * 6.0;
-          vA = 0.12 + 0.3 * (0.5 + 0.5 * sin(uTime * (0.5 + aSeed) + aSeed * 30.0));
+          p.x += sin(uTime * 0.05 + aSeed * 40.0) * 6.0;
+          p.y += cos(uTime * 0.04 + aSeed * 60.0) * 6.0;
+          p.z += sin(uTime * 0.03 + aSeed * 80.0) * 6.0;
+          vA = 0.12 + 0.3 * (0.5 + 0.5 * sin(uTime * (0.2 + aSeed * 0.4) + aSeed * 30.0));
           vec4 mv = modelViewMatrix * vec4(p, 1.0);
           gl_Position = projectionMatrix * mv;
           gl_PointSize = (1.2 + aSeed * 2.6) * uPR;
@@ -298,10 +298,10 @@ export class Environment {  constructor(worldGroup, collection) {
     for (const a of this.anim) a.fn(t, dt);
     this.dustUniforms.uTime.value = t;
     this.dustUniforms.uColor.value.lerp(palette.light, 0.03);
-    // home gases breathe
+    // home gases breathe (very slowly)
     if (this.gas) {
       for (const g of this.gas) {
-        const b = Math.sin(t * 0.11 + g.phase);
+        const b = Math.sin(t * 0.05 + g.phase);
         g.body.position.y = g.base + b * 9;
         g.wisp.position.y = g.base + b * 11 + 4;
         g.body.material.opacity = Math.max(0.04, g.body.material.opacity);

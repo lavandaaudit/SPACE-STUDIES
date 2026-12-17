@@ -45,23 +45,23 @@ float noise(vec2 p) {
 }
 float fbm(vec2 p) {
   float v = 0.0; float a = 0.5;
-  for (int i = 0; i < 4; i++) { v += a * noise(p); p = p * 2.03 + vec2(11.3, 7.9); a *= 0.5; }
+  for (int i = 0; i < 3; i++) { v += a * noise(p); p = p * 2.03 + vec2(11.3, 7.9); a *= 0.5; }
   return v;
 }
 
 void main() {
-  // rotate uv slowly for a living cloud (very slow — the gas barely crawls)
-  float ang = vSeed * 6.2831 + uTime * 0.006 * (vSeed - 0.5) * 2.0;
+  // rotate uv very slowly for a living cloud (the gas barely crawls)
+  float ang = vSeed * 6.2831 + uTime * 0.002 * (vSeed - 0.5) * 2.0;
   vec2 c = vUv - 0.5;
   vec2 ru = vec2(c.x * cos(ang) - c.y * sin(ang), c.x * sin(ang) + c.y * cos(ang)) + 0.5;
   float n = fbm(ru * 3.4 + vSeed * 17.0);
-  n = 0.55 * n + 0.45 * fbm(ru * 7.7 + vSeed * 31.0 + uTime * 0.004);
+  n = 0.55 * n + 0.45 * fbm(ru * 7.7 + vSeed * 31.0 + uTime * 0.0015);
   float d = length(vUv - 0.5) * 2.0;
   float fall = smoothstep(1.0, 0.12, d);
-  // diluted base, dense bright wisps only at the folds of the gas
-  float body = pow(smoothstep(0.38, 0.86, n), 1.3) * fall;
+  // dark base, structured bright filaments at the folds of the gas
+  float body = pow(smoothstep(0.36, 0.86, n), 1.3) * fall;
   float core = smoothstep(0.72, 0.95, n) * fall;
-  vec3 col = vColor * (0.26 + body * 1.35) + vec3(1.0, 0.97, 0.9) * core * 0.5;
+  vec3 col = vColor * (0.42 + body * 1.3) + vec3(1.0, 0.97, 0.9) * core * 0.5;
   float a = body * uBoost * vNear;
   gl_FragColor = vec4(col, a);
 }`;
@@ -75,57 +75,55 @@ export class Nebula {
       nebA: z.palette.nebA,
       nebB: z.palette.nebB,
     }));
-    // clusters around every zone — sparse and dim; the drama stays in the folds
+    // clusters around every zone — sparse; the drama stays in the folds
     for (const z of Z) {
-      const n = 13;
+      const n = 10;
       for (let i = 0; i < n; i++) {
         const a = Math.random() * Math.PI * 2;
-        const r = 180 + Math.random() * 880;
+        const r = 200 + Math.random() * 800;
         instances.push({
-          p: [z.center.x + Math.cos(a) * r, z.center.y + (Math.random() - 0.5) * 500, z.center.z + Math.sin(a) * r],
+          p: [z.center.x + Math.cos(a) * r, z.center.y + (Math.random() - 0.5) * 460, z.center.z + Math.sin(a) * r],
           colorA: z.nebA, colorB: z.nebB,
-          size: 360 + Math.random() * 620,
+          size: 320 + Math.random() * 520,
           seed: Math.random(),
         });
       }
     }
-    // dense small clouds hugging every artwork station — the frames sit IN gas,
-    // edges and corners of each work sink into the cloud
+    // small clouds hugging every artwork station — the frames sit IN gas,
+    // edges of each work sink into the cloud (count trimmed for mobile GPUs)
     for (const a of artworks) {
       const ap = a.position;
       const pal = Z[a.zone % Z.length] || Z[0];
-      for (let i = 0; i < 11; i++) {
+      for (let i = 0; i < 7; i++) {
         const a2 = Math.random() * Math.PI * 2;
         const r2 = 22 + Math.random() * 78;
         instances.push({
           p: [ap[0] + Math.cos(a2) * r2, ap[1] + (Math.random() - 0.5) * 60, ap[2] + Math.sin(a2) * r2],
           colorA: pal.nebA, colorB: pal.nebB,
-          size: 150 + Math.random() * 280,
+          size: 130 + Math.random() * 230,
           seed: Math.random(),
         });
       }
       // close veils right across the frame — the picture seen through torn gas
-      for (let i = 0; i < 5; i++) {
+      for (let i = 0; i < 3; i++) {
         instances.push({
           p: [ap[0] + (Math.random() - 0.5) * 66, ap[1] + (Math.random() - 0.5) * 44, ap[2] + (Math.random() - 0.5) * 34],
           colorA: pal.nebA, colorB: pal.nebB,
-          size: 230 + Math.random() * 300,
+          size: 200 + Math.random() * 240,
           seed: Math.random(),
         });
       }
     }
-    // scattered along the journey path — sparse, dim
+    // scattered along the journey path — one quiet cloud per waypoint
     for (let i = 0; i < pathPoints.length; i++) {
       const p = pathPoints[i];
-      for (let k = 0; k < 2; k++) {
-        instances.push({
-          p: [p[0] + (Math.random() - 0.5) * 1100, p[1] + (Math.random() - 0.5) * 560, p[2] + (Math.random() - 0.5) * 1100],
-          colorA: Z[i % Z.length].nebA,
-          colorB: Z[i % Z.length].nebB,
-          size: 300 + Math.random() * 440,
-          seed: Math.random(),
-        });
-      }
+      instances.push({
+        p: [p[0] + (Math.random() - 0.5) * 1100, p[1] + (Math.random() - 0.5) * 560, p[2] + (Math.random() - 0.5) * 1100],
+        colorA: Z[i % Z.length].nebA,
+        colorB: Z[i % Z.length].nebB,
+        size: 280 + Math.random() * 380,
+        seed: Math.random(),
+      });
     }
 
     const geo = new THREE.InstancedBufferGeometry();
@@ -153,7 +151,7 @@ export class Nebula {
     geo.setAttribute('iSize', new THREE.InstancedBufferAttribute(sizes, 1));
     geo.setAttribute('instanceTranslation', new THREE.InstancedBufferAttribute(offs, 3));
 
-    this.uniforms = { uTime: { value: 0 }, uBoost: { value: 0.4 }, uCamPos: { value: new THREE.Vector3() } };
+    this.uniforms = { uTime: { value: 0 }, uBoost: { value: 0.5 }, uCamPos: { value: new THREE.Vector3() } };
     const mat = new THREE.ShaderMaterial({
       uniforms: this.uniforms,
       vertexShader: VERT,

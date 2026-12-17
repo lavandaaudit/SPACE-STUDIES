@@ -60,11 +60,11 @@ float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
 void main() {
   vec2 uv = vUv;
   // holographic scan-row jitter
-  uv.x += sin(uv.y * 70.0 + uTime * 1.6) * 0.0011;
-  // rare torn rows — the hologram constantly fails a little
+  uv.x += sin(uv.y * 70.0 + uTime * 0.6) * 0.0011;
+  // rare torn rows — the hologram occasionally fails a little (slow, not busy)
   float row = floor(vUv.y * 42.0);
-  float kick = step(0.972 - uGlitch * 0.2, hash(vec2(row, floor(uTime * 6.0))));
-  uv.x += kick * (hash(vec2(floor(uTime * 6.0), row)) - 0.5) * 0.06;
+  float kick = step(0.985 - uGlitch * 0.15, hash(vec2(row, floor(uTime * 1.5))));
+  uv.x += kick * (hash(vec2(floor(uTime * 1.5), row)) - 0.5) * 0.06;
   vec3 col;
   col.r = texture2D(uMap, uv + vec2(0.0018, 0.0)).r;
   col.g = texture2D(uMap, uv).g;
@@ -108,17 +108,17 @@ float noise(vec2 p) {
 }
 float fbm(vec2 p) {
   float v = 0.0; float a = 0.5;
-  for (int i = 0; i < 4; i++) { v += a * noise(p); p = p * 2.03 + vec2(11.3, 7.9); a *= 0.5; }
+  for (int i = 0; i < 3; i++) { v += a * noise(p); p = p * 2.03 + vec2(11.3, 7.9); a *= 0.5; }
   return v;
 }
 
 void main() {
   float seed = uSeed + vQuad.x * 7.31;
-  float ang = seed * 6.2831 + uTime * 0.012 * (seed - 0.5) * 2.4;
+  float ang = seed * 6.2831 + uTime * 0.003 * (seed - 0.5) * 2.4;
   vec2 c = vUv - 0.5;
   vec2 ru = vec2(c.x * cos(ang) - c.y * sin(ang), c.x * sin(ang) + c.y * cos(ang)) + 0.5;
   float n = fbm(ru * 3.1 + seed * 17.0);
-  n = 0.55 * n + 0.45 * fbm(ru * 6.9 + seed * 31.0 + uTime * 0.006);
+  n = 0.55 * n + 0.45 * fbm(ru * 6.9 + seed * 31.0 + uTime * 0.002);
   float d = length(vUv - 0.5) * 2.0;
   float fall = smoothstep(1.0, 0.15, d);
   float body = smoothstep(0.26, 0.8, n) * fall;
@@ -126,7 +126,7 @@ void main() {
 
   vec3 tint = mix(uColA, uColB, clamp(vQuad.y + uHue, 0.0, 1.0));
   vec3 col = tint * (0.5 + body * 1.05) + vec3(1.0, 0.96, 0.88) * core * 0.4;
-  float breathe = 0.85 + 0.15 * sin(uTime * (0.35 + seed * 0.2) + seed * 20.0);
+  float breathe = 0.92 + 0.08 * sin(uTime * (0.12 + seed * 0.06) + seed * 20.0);
   float a = body * uBoost * uFade * breathe;
   gl_FragColor = vec4(col, a);
 }`;
@@ -158,7 +158,7 @@ float noise(vec2 p) {
 }
 float fbm(vec2 p) {
   float v = 0.0; float a = 0.5;
-  for (int i = 0; i < 4; i++) { v += a * noise(p); p = p * 2.03 + vec2(11.3, 7.9); a *= 0.5; }
+  for (int i = 0; i < 3; i++) { v += a * noise(p); p = p * 2.03 + vec2(11.3, 7.9); a *= 0.5; }
   return v;
 }
 
@@ -166,10 +166,10 @@ void main() {
   vec2 c = (vUv - 0.5) * 2.0;
   float r = length(c);
   float ang = atan(c.y, c.x);
-  // the wandering torn rim of the opening
+  // the wandering torn rim of the opening (slow — the paper barely breathes)
   float torn = 0.30
     + 0.12 * fbm(vec2(cos(ang), sin(ang)) * 2.8 + uSeed * 13.0)
-    + 0.05 * fbm(vec2(cos(ang), sin(ang)) * 7.0 - uTime * 0.012);
+    + 0.05 * fbm(vec2(cos(ang), sin(ang)) * 7.0 - uTime * 0.003);
   // outside the tear: dense fog-paper; inside: the view
   float hole = smoothstep(torn - 0.14, torn + 0.02, r);
   float paper = 0.60 + 0.40 * fbm(vUv * 5.5 + uSeed * 31.0);
@@ -195,13 +195,13 @@ varying float vA;
 void main() {
   vec3 p = position;
   // slow vortex: every mote circles the canvas, half clockwise, half against
-  float oa = uTime * (0.05 + aSeed * 0.12) * (aSeed > 0.5 ? 1.0 : -1.0);
+  float oa = uTime * (0.02 + aSeed * 0.05) * (aSeed > 0.5 ? 1.0 : -1.0);
   float ca = cos(oa), sa = sin(oa);
   p.xz = vec2(p.x * ca - p.z * sa, p.x * sa + p.z * ca);
-  p.x += sin(uTime * (0.14 + aSeed * 0.3) + aSeed * 43.0) * (1.4 + aSeed * 2.4);
-  p.y += cos(uTime * (0.11 + aSeed * 0.24) + aSeed * 67.0) * (1.4 + aSeed * 2.4);
-  p.z += sin(uTime * 0.09 + aSeed * 80.0) * 2.2;
-  float tw = sin(uTime * (0.8 + aSeed * 2.4) + aSeed * 30.0) * 0.5 + 0.5;
+  p.x += sin(uTime * (0.05 + aSeed * 0.12) + aSeed * 43.0) * (1.4 + aSeed * 2.4);
+  p.y += cos(uTime * (0.04 + aSeed * 0.1) + aSeed * 67.0) * (1.4 + aSeed * 2.4);
+  p.z += sin(uTime * 0.035 + aSeed * 80.0) * 2.2;
+  float tw = sin(uTime * (0.3 + aSeed * 0.8) + aSeed * 30.0) * 0.5 + 0.5;
   vA = (0.25 + 0.75 * tw) * uTwinkle;
   vec4 mv = modelViewMatrix * vec4(p, 1.0);
   gl_Position = projectionMatrix * mv;
@@ -407,7 +407,7 @@ export class Painting {
 
   _buildFragments(w, h) {
     const rnd = mulberry(Math.round(this.data.position[1] * 77) | 0);
-    const n = 4 + Math.floor(rnd() * 3);
+    const n = 3;
     for (let i = 0; i < n; i++) {
       const fw = w * (0.05 + rnd() * 0.12);
       const fh = fw * (0.5 + rnd() * 0.9);
@@ -418,7 +418,7 @@ export class Painting {
         mesh: m,
         angle: ang,
         radius: rad,
-        speed: (0.02 + rnd() * 0.07) * (rnd() > 0.5 ? 1 : -1),
+        speed: (0.012 + rnd() * 0.035) * (rnd() > 0.5 ? 1 : -1),
         bobPhase: rnd() * Math.PI * 2,
         yOff: (rnd() - 0.5) * h * 0.85,
         tilt: (rnd() - 0.5) * 0.6,      // inclined orbits -> debris vortex
@@ -445,7 +445,7 @@ export class Painting {
   }
 
   _buildMotes(w, h) {
-    const N = 52;
+    const N = 36;
     const pos = new Float32Array(N * 3);
     const seed = new Float32Array(N);
     const rnd = mulberry(Math.round(this.data.position[0] * 31 + this.data.position[1] * 17) | 0);
