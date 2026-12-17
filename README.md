@@ -62,7 +62,8 @@ All paths are relative, so it also works from a project subpath
 | **Wheel (inspecting)** | zoom into the artwork |
 | **← / → (inspecting)** | previous / next artwork |
 | **ESC** | exit inspection / pause menu |
-| **M** | sound on / off |
+| **M** | music on / off |
+| **N** | sound (SFX) on / off |
 | **Touch** | left joystick — move, drag — look, UP / DOWN / INSPECT buttons |
 
 ## The universe
@@ -71,18 +72,56 @@ All paths are relative, so it also works from a project subpath
   EMERALD SPACE, ICE GALAXY, CRIMSON WORLD, WHITE DIMENSION. Palettes,
   fog, lights, nebulae and interface accent cross-fade smoothly as you fly —
   there are no walls, no floors, no conventional rooms.
-- **48 artworks**: 28 oil paintings (real frames: ornate gold / minimal /
-  frameless) and 20 living video paintings that start playing as you approach.
-- **2 rifts** — torn worlds ("The Torn Galaxy", "The Carp Rift"): a cracked
-  galaxy with a video leaking through the fracture.
-- **The unreachable sun** — rebuilt from the "SONYACHNA SYSTEMA" reference:
-  flares, solar wind, energy particles. It lives in the sky layer, so flying
-  toward it never closes the distance. Its activity is driven by **real NOAA
-  space weather** (solar cycle SSN + planetary K-index, refreshed every 30
-  minutes); offline it falls back to a deterministic simulated weather model.
-- **Living typography** — greetings ("HELLO, TRAVELER.", "ART IS NEVER
-  STILL."…) are assembled from thousands of particles and dissolve into them
-  as you approach or leave.
+- **The cosmic gallery style** — every artwork hangs inside its own living
+  nebula: glowing gas all around, translucent glass fragments drifting
+  nearby, star motes twinkling at the rim. No frames, no boxes, no low-poly
+  geometry anywhere — just light. Seven canvases are monumental
+  (up to ~3× scale); every painting breathes with one of six rhythms
+  (breathe / sway / shimmer / orbit / sparkle / pulse).
+- **48 artworks**: 28 oil paintings and 20 living video paintings, scattered
+  across the entire galaxy — zone cores, path corridors and deep-space drifts.
+- **The Cosmic Web hologram** — a giant luminous network of nodes and
+  filaments between the first two worlds. Four **hologram memories** are
+  woven into it: their videos play as you approach, and only pressing **E**
+  reveals the description and the painting the memory keeps.
+- **The flow of time** — a luminous river of moments running along the
+  journey between the worlds, plus three great clock-rings with tick marks.
+- **Fractal holograms** — five animated Julia-set gates morphing forever in
+  different corners of the galaxy.
+- **Auroras & meteors** — breathing light curtains over every world and
+  streaks crossing the deep.
+- **2 rifts** — torn worlds ("The Torn Galaxy", "The Carp Rift"), twice the
+  original size; a video leaks through the fracture.
+- **Antique marble colonnades** — fluted shafts with entasis, proper bases
+  and capitals, a fallen colossus, a broken arch — all smooth procedural
+  marble, no low-poly.
+- **The unreachable sun** — flares, solar wind, energy particles, driven by
+  **real NOAA space weather** (SSN + Kp, refreshed every 30 minutes).
+- **Living typography** — the story is whispered by particles that assemble
+  and dissolve along the route.
+
+## The story — The Wayfinder's Keys
+
+You are a traveler stranded in an alien galaxy. **Six Star Keys** sleep
+inside six paintings — one per world. Open them (press **E**) to claim a key.
+When all six glow, **the Torn Galaxy becomes a gate**: fly into it to jump to
+the next universe — and the search begins again, one galaxy further from
+home. The HUD tracks your keys, the dot row fills up as you collect them, and
+the galaxy counter (I, II, III…) remembers your jumps.
+
+## Music & sound
+
+- The **music wakes by itself** the moment you appear in the world
+  (triggered by the ENTER UNIVERSE click, so no autoplay problems).
+- Music source: a hidden **YouTube cosmic radio** (ambient space mixes).
+  If YouTube is unavailable or blocked, a **generative synth engine** takes
+  over seamlessly — pads tuned to each world, sub bass, dreamy bells.
+- **Music** and **sound** are independent buses, each with its own toggle
+  (menu items 04 / 05, keys **M** / **N**) and its own **volume slider** —
+  in the menu and in the compact HUD audio panel (top right).
+- To change the music, edit `YT_VIDEO_ID` / `YT_PLAYLIST` at the top of
+  `src/audio/AudioManager.js` (use embeddable YouTube videos — test at
+  `https://www.youtube.com/oembed?url=...&format=json`, 401 = embedding off).
 
 ## Editing the collection
 

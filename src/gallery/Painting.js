@@ -1,14 +1,17 @@
 import * as THREE from 'three';
 import { CONFIG } from '../config.js';
 
-// One artwork: framed canvas (oil photo or living video), floating in space.
+// One artwork in the COSMIC GALLERY style: the canvas floats embedded inside
+// its own small living nebula — glowing gas all around, translucent glass
+// fragments drifting nearby, star motes twinkling at the edges.
+// Every painting breathes differently (six effect variants, varied sizes).
 
 function placeholderTexture() {
   const c = document.createElement('canvas');
   c.width = 128; c.height = 128;
   const ctx = c.getContext('2d');
   const g = ctx.createLinearGradient(0, 0, 128, 128);
-  g.addColorStop(0, '#191310');
+  g.addColorStop(0, '#1c1410');
   g.addColorStop(1, '#0b0908');
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, 128, 128);
@@ -29,25 +32,103 @@ function glowSprite() {
   c.width = c.height = 128;
   const x = c.getContext('2d');
   const g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
-  g.addColorStop(0, 'rgba(255,235,205,0.85)');
-  g.addColorStop(0.4, 'rgba(255,215,160,0.28)');
+  g.addColorStop(0, 'rgba(255,238,210,0.9)');
+  g.addColorStop(0.35, 'rgba(255,220,170,0.3)');
   g.addColorStop(1, 'rgba(0,0,0,0)');
   x.fillStyle = g;
   x.fillRect(0, 0, 128, 128);
   return new THREE.CanvasTexture(c);
 }
 
-const GOLD = () => new THREE.MeshPhongMaterial({
-  color: 0xb98f3e, specular: 0xffe9b0, shininess: 78,
-  emissive: 0x2a1c06, emissiveIntensity: 0.3,
-});
-const DARK = () => new THREE.MeshStandardMaterial({
-  color: 0x16110c, roughness: 0.62, metalness: 0.3,
-  emissive: 0x000000, emissiveIntensity: 0,
-});
+/* ------- nebula aura shader (the gas the canvas is embedded in) ------- */
+const AURA_VERT = /* glsl */`
+attribute vec2 aQuad; // x: pattern seed, y: tint mix
+varying vec2 vUv;
+varying vec2 vQuad;
+void main() {
+  vUv = uv;
+  vQuad = aQuad;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+}`;
+
+const AURA_FRAG = /* glsl */`
+uniform float uTime;
+uniform float uBoost;
+uniform float uFade;
+uniform float uHue;
+uniform float uSeed;
+uniform vec3 uColA;
+uniform vec3 uColB;
+varying vec2 vUv;
+varying vec2 vQuad;
+
+float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float noise(vec2 p) {
+  vec2 i = floor(p); vec2 f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),
+             mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
+}
+float fbm(vec2 p) {
+  float v = 0.0; float a = 0.5;
+  for (int i = 0; i < 4; i++) { v += a * noise(p); p = p * 2.03 + vec2(11.3, 7.9); a *= 0.5; }
+  return v;
+}
+
+void main() {
+  float seed = uSeed + vQuad.x * 7.31;
+  float ang = seed * 6.2831 + uTime * 0.02 * (seed - 0.5) * 2.4;
+  vec2 c = vUv - 0.5;
+  vec2 ru = vec2(c.x * cos(ang) - c.y * sin(ang), c.x * sin(ang) + c.y * cos(ang)) + 0.5;
+  float n = fbm(ru * 3.1 + seed * 17.0);
+  n = 0.55 * n + 0.45 * fbm(ru * 6.9 + seed * 31.0 + uTime * 0.01);
+  float d = length(vUv - 0.5) * 2.0;
+  float fall = smoothstep(1.0, 0.15, d);
+  float body = smoothstep(0.26, 0.8, n) * fall;
+  float core = smoothstep(0.6, 0.95, n) * fall;
+
+  vec3 tint = mix(uColA, uColB, clamp(vQuad.y + uHue, 0.0, 1.0));
+  vec3 col = tint * (0.5 + body * 1.05) + vec3(1.0, 0.96, 0.88) * core * 0.4;
+  float breathe = 0.85 + 0.15 * sin(uTime * (0.35 + seed * 0.2) + seed * 20.0);
+  float a = body * uBoost * uFade * breathe;
+  gl_FragColor = vec4(col, a);
+}`;
+
+/* ------- edge motes (star dust hovering at the canvas rim) ------- */
+const MOTE_VERT = /* glsl */`
+attribute float aSeed;
+uniform float uTime;
+uniform float uPR;
+uniform float uTwinkle;
+varying float vA;
+void main() {
+  vec3 p = position;
+  p.x += sin(uTime * (0.14 + aSeed * 0.3) + aSeed * 43.0) * (1.4 + aSeed * 2.4);
+  p.y += cos(uTime * (0.11 + aSeed * 0.24) + aSeed * 67.0) * (1.4 + aSeed * 2.4);
+  p.z += sin(uTime * 0.09 + aSeed * 80.0) * 2.2;
+  float tw = sin(uTime * (0.8 + aSeed * 2.4) + aSeed * 30.0) * 0.5 + 0.5;
+  vA = (0.25 + 0.75 * tw) * uTwinkle;
+  vec4 mv = modelViewMatrix * vec4(p, 1.0);
+  gl_Position = projectionMatrix * mv;
+  gl_PointSize = (1.3 + aSeed * 2.8) * uPR * (140.0 / max(1.0, -mv.z));
+}`;
+
+const MOTE_FRAG = /* glsl */`
+uniform vec3 uColor;
+varying float vA;
+void main() {
+  vec2 c = gl_PointCoord - 0.5;
+  float a = smoothstep(0.5, 0.06, length(c)) * vA;
+  gl_FragColor = vec4(uColor, a);
+}`;
+
+const FX_NAMES = ['breathe', 'sway', 'shimmer', 'orbit', 'sparkle', 'pulse'];
+
+const _tmpColA = new THREE.Color();
+const _tmpColB = new THREE.Color();
 
 export class Painting {
-  constructor(data, renderer, accentColor = '#f0a24a') {
+  constructor(data, renderer, palette) {
     this.data = data;
     this.id = data.id;
     this.type = data.type; // 'image' | 'video'
@@ -55,6 +136,10 @@ export class Painting {
     this.loaded = false;
     this.highlight = 0;
     this.targetHighlight = 0;
+    this.fx = FX_NAMES[Math.abs(data._fx ?? 0) % FX_NAMES.length];
+
+    const pal = palette || { nebA: '#c97a1e', nebB: '#7a2e0a', accent: '#f0a24a', light: '#ffb35c' };
+    this.pal = pal;
 
     const [w, h] = data.scale;
     this.width = w; this.height = h;
@@ -63,72 +148,163 @@ export class Painting {
     this.group.position.fromArray(data.position);
     this.group.rotation.set(data.rotation[0], data.rotation[1], data.rotation[2]);
 
+    // inner holder — effect motion lives here so inspector math on the group stays stable
+    this.inner = new THREE.Group();
+    this.group.add(this.inner);
+
+    /* ---- the artwork itself ---- */
     const placeholder = placeholderTexture();
     this.canvasMat = new THREE.MeshBasicMaterial({ map: placeholder, toneMapped: false });
     this.canvasMesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), this.canvasMat);
-    this.group.add(this.canvasMesh);
+    this.inner.add(this.canvasMesh);
 
-    this._buildFrame(w, h, data.frame);
+    /* ---- nebula aura: the gas this canvas is embedded in ---- */
+    this.auraUniforms = {
+      uTime: { value: Math.random() * 100 },
+      uBoost: { value: 0.5 },
+      uFade: { value: 0 },
+      uHue: { value: 0 },
+      uSeed: { value: Math.random() },
+      uColA: { value: new THREE.Color(pal.nebA) },
+      uColB: { value: new THREE.Color(pal.nebB) },
+    };
+    this.auraMat = new THREE.ShaderMaterial({
+      uniforms: this.auraUniforms,
+      vertexShader: AURA_VERT, fragmentShader: AURA_FRAG,
+      transparent: true, depthWrite: false, fog: false,
+      blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+    });
+    this._buildAura(w, h);
 
-    // halo behind the frame, lights up on approach
+    /* ---- translucent glass fragments drifting near the canvas ---- */
+    this.fragMat = new THREE.MeshBasicMaterial({
+      map: placeholder, toneMapped: false, transparent: true,
+      opacity: 0.34, blending: THREE.AdditiveBlending,
+      depthWrite: false, side: THREE.DoubleSide, fog: false,
+    });
+    this.fragments = [];
+    this._buildFragments(w, h);
+
+    /* ---- halo behind everything, lights up on approach ---- */
     this.glowMat = new THREE.SpriteMaterial({
-      map: glowSprite(), color: accentColor, transparent: true, opacity: 0,
+      map: glowSprite(), color: new THREE.Color(pal.accent), transparent: true, opacity: 0,
       blending: THREE.AdditiveBlending, depthWrite: false, fog: false,
     });
     this.glow = new THREE.Sprite(this.glowMat);
-    this.glow.scale.set(w * 1.7, h * 1.7, 1);
-    this.glow.position.z = -1.1;
-    this.group.add(this.glow);
+    this.glow.scale.set(w * 1.9, h * 2.0, 1);
+    this.glow.position.z = -2.4;
+    this.inner.add(this.glow);
+
+    /* ---- rim motes ---- */
+    this._buildMotes(w, h);
 
     this._video = null;
     this._maxAniso = renderer ? renderer.capabilities.getMaxAnisotropy() : 4;
+    this._baseBoost = 0.42 + Math.min(0.34, Math.max(w, h) * 0.012); // big canvases burn brighter
   }
 
-  _buildFrame(w, h, style) {
-    if (style === 'none') {
-      // gallery-wrap slab: art on front, dark painted sides
-      const side = DARK();
-      const mats = [side, side.clone(), side.clone(), side.clone(), this.canvasMat, side.clone()];
-      const slab = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.34), mats);
-      this.canvasMesh.visible = false;
-      this.group.add(slab);
-      this.slab = slab;
-      this.frameMats = [side];
-      return;
-    }
-    const t = style === 'ornate' ? 0.62 : 0.3;
-    const d = style === 'ornate' ? 0.52 : 0.34;
-    const mat = style === 'ornate' ? GOLD() : DARK();
-    this.frameMats = [mat];
+  _quadGeo(seed, tint) {
+    const g = new THREE.PlaneGeometry(1, 1);
+    g.setAttribute('aQuad', new THREE.BufferAttribute(new Float32Array([seed, tint, seed, tint, seed, tint, seed, tint]), 2));
+    return g;
+  }
 
-    const mk = (bw, bh, x, y) => {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, d), mat);
-      m.position.set(x, y, 0);
-      this.group.add(m);
+  _buildAura(w, h) {
+    const span = Math.max(w, h);
+    const rnd = mulberry(Math.round((this.data.position[0] + this.data.position[2]) * 100) | 0);
+    const quads = [];
+    const N = 7;
+    for (let i = 0; i < N; i++) {
+      quads.push({
+        size: span * (0.95 + rnd() * 1.25),
+        x: (rnd() - 0.5) * w * 0.9,
+        y: (rnd() - 0.5) * h * 0.9,
+        z: -0.6 - rnd() * 7.5,
+        rz: rnd() * Math.PI,
+        seed: rnd(), tint: rnd(),
+      });
+    }
+    // one soft veil slightly in front for depth
+    quads.push({ size: span * 1.5, x: 0, y: 0, z: span * 0.16, rz: 0, seed: rnd(), tint: rnd(), veil: true });
+    this.auraQuads = [];
+    for (const q of quads) {
+      const m = new THREE.Mesh(this._quadGeo(q.seed, q.tint), this.auraMat);
+      m.position.set(q.x, q.y, q.z);
+      m.scale.setScalar(q.size);
+      m.rotation.z = q.rz;
+      m.renderOrder = q.veil ? 3 : 2;
+      this.auraMat.uniforms; // shared
+      this.inner.add(m);
+      this.auraQuads.push({ mesh: m, def: q });
+    }
+  }
+
+  _buildFragments(w, h) {
+    const rnd = mulberry(Math.round(this.data.position[1] * 77) | 0);
+    const n = 3 + Math.floor(rnd() * 4);
+    for (let i = 0; i < n; i++) {
+      const fw = w * (0.07 + rnd() * 0.13);
+      const fh = fw * (0.55 + rnd() * 0.9);
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(fw, fh), this.fragMat);
+      const ang = rnd() * Math.PI * 2;
+      const rad = 0.55 + rnd() * 0.55;
+      const f = {
+        mesh: m,
+        angle: ang,
+        radius: rad,
+        speed: (0.02 + rnd() * 0.06) * (rnd() > 0.5 ? 1 : -1),
+        bobPhase: rnd() * Math.PI * 2,
+        yOff: (rnd() - 0.5) * h * 0.85,
+        zOff: -2 - rnd() * 9,
+        rz: rnd() * Math.PI,
+      };
+      m.renderOrder = 2;
+      this.inner.add(m);
+      this.fragments.push(f);
+      this._placeFragment(f, w, h);
+    }
+    this._fragRnd = rnd;
+  }
+
+  _placeFragment(f, w, h) {
+    const rr = f.radius;
+    f.mesh.position.set(
+      Math.cos(f.angle) * w * 0.5 * rr * 2.05,
+      f.yOff + Math.sin(f.angle * 2.0) * h * 0.12,
+      f.zOff
+    );
+    f.mesh.rotation.z = f.rz + Math.sin(f.angle) * 0.18;
+  }
+
+  _buildMotes(w, h) {
+    const N = 26;
+    const pos = new Float32Array(N * 3);
+    const seed = new Float32Array(N);
+    const rnd = mulberry(Math.round(this.data.position[0] * 31 + this.data.position[1] * 17) | 0);
+    const rx = w * 0.78, ry = h * 0.78;
+    for (let i = 0; i < N; i++) {
+      pos[i * 3] = (rnd() - 0.5) * rx * 2.3;
+      pos[i * 3 + 1] = (rnd() - 0.5) * ry * 2.3;
+      pos[i * 3 + 2] = -1 - rnd() * 10;
+      seed[i] = rnd();
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    g.setAttribute('aSeed', new THREE.BufferAttribute(seed, 1));
+    this.moteUniforms = {
+      uTime: { value: 0 },
+      uPR: { value: Math.min(window.devicePixelRatio, 2) },
+      uTwinkle: { value: 0.7 },
+      uColor: { value: new THREE.Color(this.pal.light || '#ffd9a0') },
     };
-    mk(w + t * 2, t, 0, h / 2 + t / 2);            // top
-    mk(w + t * 2, t, 0, -h / 2 - t / 2);           // bottom
-    mk(t, h, -w / 2 - t / 2, 0);                   // left
-    mk(t, h, w / 2 + t / 2, 0);                    // right
-
-    if (style === 'ornate') {
-      const corners = [
-        [-w / 2 - t / 2, h / 2 + t / 2], [w / 2 + t / 2, h / 2 + t / 2],
-        [-w / 2 - t / 2, -h / 2 - t / 2], [w / 2 + t / 2, -h / 2 - t / 2],
-      ];
-      for (const [x, y] of corners) {
-        const s = new THREE.Mesh(new THREE.SphereGeometry(t * 0.72, 10, 8), mat);
-        s.position.set(x, y, 0.05);
-        this.group.add(s);
-      }
-      // inner gold liner
-      const liner = new THREE.Mesh(
-        new THREE.PlaneGeometry(w + 0.28, h + 0.28),
-        new THREE.MeshBasicMaterial({ color: 0x1a1208 })
-      );
-      liner.position.z = -0.05;
-      this.group.add(liner);
-    }
+    const m = new THREE.ShaderMaterial({
+      uniforms: this.moteUniforms,
+      vertexShader: MOTE_VERT, fragmentShader: MOTE_FRAG,
+      transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending,
+    });
+    this.motes = new THREE.Points(g, m);
+    this.motes.frustumCulled = false;
+    this.inner.add(this.motes);
   }
 
   ensureLoaded(renderer) {
@@ -139,18 +315,10 @@ export class Painting {
       loader.load(this.data.filename, (tex) => {
         tex.colorSpace = THREE.SRGBColorSpace;
         tex.anisotropy = Math.min(8, this._maxAniso);
-        if (this.slab) {
-          // swap slab front material
-          const mats = this.slab.material;
-          const front = new THREE.MeshBasicMaterial({ map: tex, toneMapped: false });
-          this.canvasMat.dispose();
-          this.canvasMat = front;
-          mats[4] = front;
-          this.slab.material = mats.slice();
-        } else {
-          this.canvasMat.map = tex;
-          this.canvasMat.needsUpdate = true;
-        }
+        this.canvasMat.map = tex;
+        this.fragMat.map = tex;
+        this.canvasMat.needsUpdate = true;
+        this.fragMat.needsUpdate = true;
         this.loaded = true;
       }, undefined, () => { this._loading = false; });
     } else {
@@ -168,16 +336,10 @@ export class Painting {
       tex.minFilter = THREE.LinearFilter;
       tex.magFilter = THREE.LinearFilter;
       tex.generateMipmaps = false;
-      if (this.slab) {
-        const mats = this.slab.material;
-        this.canvasMat.dispose();
-        this.canvasMat = new THREE.MeshBasicMaterial({ map: tex, toneMapped: false });
-        mats[4] = this.canvasMat;
-        this.slab.material = mats.slice();
-      } else {
-        this.canvasMat.map = tex;
-        this.canvasMat.needsUpdate = true;
-      }
+      this.canvasMat.map = tex;
+      this.fragMat.map = tex;
+      this.canvasMat.needsUpdate = true;
+      this.fragMat.needsUpdate = true;
       this.loaded = true;
     }
   }
@@ -195,20 +357,88 @@ export class Painting {
     this.targetHighlight = level;
   }
 
-  update(dt, palette) {
-    // smooth highlight
+  update(dt, t, palette, camDist) {
     const k = 1 - Math.exp(-6 * dt);
     this.highlight += (this.targetHighlight - this.highlight) * k;
     const h = this.highlight;
-    for (const m of this.frameMats) {
-      m.emissiveIntensity = h * 0.9;
-      if (m.emissive) m.emissive.copy(palette.accent);
+
+    // aura follows zone palette, brightens on approach + highlight
+    const u = this.auraUniforms;
+    u.uColA.value.lerp(_tmpColA.set(palette.nebA), 0.02);
+    u.uColB.value.lerp(_tmpColB.set(palette.nebB), 0.02);
+    u.uTime.value = t;
+    u.uFade.value = smoothstep(22, 90, camDist ?? 999);
+    let boost = this._baseBoost * (0.62 + 0.38 * smoothstep(150, 40, camDist ?? 999)) * (1 + h * 0.7);
+
+    this.moteUniforms.uTime.value = t;
+    this.moteUniforms.uColor.value.lerp(palette.light, 0.02);
+    let twinkle = 0.55 + h * 0.6;
+    let glowOp = h * 0.5;
+
+    // ------- per-painting life -------
+    const wob = Math.sin(t * 0.4 + this.auraUniforms.uSeed.value * 9.0);
+    switch (this.fx) {
+      case 'breathe': {
+        const s = 1 + 0.022 * wob;
+        this.inner.scale.setScalar(s);
+        boost *= 1 + 0.3 * wob;
+        break;
+      }
+      case 'sway': {
+        this.inner.rotation.z = 0.035 * Math.sin(t * 0.31 + 1.7);
+        this.inner.position.y = 1.6 * Math.sin(t * 0.22);
+        break;
+      }
+      case 'shimmer': {
+        u.uHue.value = 0.5 + 0.5 * Math.sin(t * 0.21 + 3.1);
+        this.fragMat.opacity = 0.26 + 0.16 * (0.5 + 0.5 * Math.sin(t * 1.3));
+        break;
+      }
+      case 'orbit': {
+        for (const f of this.fragments) f.angle += dt * f.speed;
+        break;
+      }
+      case 'sparkle': {
+        twinkle *= 1.35;
+        glowOp = h * 0.5 + 0.14 * (0.5 + 0.5 * Math.sin(t * 1.9));
+        break;
+      }
+      case 'pulse': {
+        const b = 0.82 + 0.18 * (0.5 + 0.5 * Math.sin(t * 0.85));
+        this.canvasMat.color.setScalar(b);
+        boost *= 1.15;
+        break;
+      }
     }
-    this.glowMat.color.copy(palette.accent);
-    this.glowMat.opacity = h * 0.5;
+    u.uBoost.value = boost;
+    this.moteUniforms.uTwinkle.value = twinkle;
+    this.glowMat.color.lerp(palette.accent, 0.03);
+    this.glowMat.opacity = glowOp;
+
+    // keep fragments placed (orbit + parent scale)
+    for (const f of this.fragments) {
+      if (this.fx !== 'orbit') f.angle += 0;
+      this._placeFragment(f, this.width, this.height);
+    }
   }
 
   get frontNormal() {
     return new THREE.Vector3(0, 0, 1).applyQuaternion(this.group.quaternion);
   }
+}
+
+/* ------------- helpers ------------- */
+function smoothstep(a, b, x) {
+  const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+}
+
+function mulberry(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
 }

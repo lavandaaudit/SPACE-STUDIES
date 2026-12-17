@@ -124,6 +124,84 @@ kbd {
 #hints { position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); display: flex; gap: 22px; font-family: var(--mono); font-size: 8.5px; letter-spacing: 2px; color: rgba(239,230,216,.4); white-space: nowrap; }
 #hints b { color: rgba(239,230,216,.75); font-weight: 400; }
 
+/* ==================== MENU AUDIO (2 channels with sliders) ==================== */
+.menu-audio {
+  margin-top: 18px; display: flex; flex-direction: column; gap: 8px; width: 250px;
+  padding: 14px 18px; border: 1px solid rgba(239,230,216,.14); background: rgba(0,0,0,.3);
+}
+.vol-row { display: flex; align-items: center; gap: 12px; }
+.vol-name { font-family: var(--mono); font-size: 8.5px; letter-spacing: 3px; color: var(--ink-dim); width: 52px; }
+input[type="range"] {
+  -webkit-appearance: none; appearance: none; flex: 1; height: 2px; background: rgba(239,230,216,.22);
+  outline: none; cursor: pointer;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width: 11px; height: 11px; border-radius: 50%;
+  background: var(--accent); box-shadow: 0 0 10px var(--accent); border: none;
+}
+input[type="range"]::-moz-range-thumb {
+  width: 11px; height: 11px; border-radius: 50%; background: var(--accent);
+  box-shadow: 0 0 10px var(--accent); border: none;
+}
+.menu-item.off { opacity: .45; }
+
+/* ==================== HUD QUEST TRACKER ==================== */
+#quest {
+  position: absolute; top: 58px; left: 30px; text-align: left;
+  font-family: var(--mono); font-size: 9px; letter-spacing: 2.5px;
+  color: rgba(239,230,216,.55); line-height: 1.9; transition: transform .4s;
+  transform-origin: left center;
+}
+#quest-galaxy { display: block; color: var(--accent); letter-spacing: 4px; }
+#quest-keys b { color: var(--ink); font-weight: 400; }
+.key-row { display: inline-flex; gap: 5px; margin-left: 10px; vertical-align: middle; }
+.key-dot {
+  width: 7px; height: 7px; border-radius: 50%; display: inline-block;
+  border: 1px solid rgba(239,230,216,.35); background: transparent; transition: all .8s;
+}
+.key-dot.lit { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 10px var(--accent); }
+#quest.flash { animation: questPulse 1.2s ease 2; }
+@keyframes questPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.12); text-shadow: 0 0 22px var(--accent); }
+}
+
+/* ==================== HUD AUDIO WIDGET ==================== */
+#audio-widget {
+  position: absolute; top: 76px; right: 30px; display: flex; flex-direction: column; gap: 9px;
+  width: 150px; padding: 12px 14px; pointer-events: auto;
+  background: rgba(4,4,8,.55); border: 1px solid rgba(239,230,216,.16); backdrop-filter: blur(6px);
+  transition: opacity .5s, border-color .5s;
+}
+#audio-widget:hover { border-color: rgba(239,230,216,.4); }
+.aw-row { display: flex; align-items: center; gap: 10px; }
+.aw-row button {
+  font-size: 12px; line-height: 1; width: 20px; color: var(--ink-dim); padding: 2px 0;
+  transition: color .3s;
+}
+.aw-row button:hover { color: var(--ink); }
+#audio-widget.music-off .aw-row:first-child { opacity: .45; }
+#audio-widget.sfx-off .aw-row:last-child { opacity: .45; }
+
+/* ==================== INSPECTOR IMAGE (hologram memories) ==================== */
+#insp-img {
+  width: 210px; margin-bottom: 14px; display: block;
+  border: 1px solid rgba(239,230,216,.25); box-shadow: 0 8px 40px rgba(0,0,0,.65);
+}
+
+/* ==================== GALAXY JUMP ==================== */
+#warp {
+  position: fixed; inset: 0; z-index: 300; pointer-events: none; opacity: 0;
+  background: radial-gradient(ellipse at center, rgba(255,246,228,.98) 0%, rgba(180,200,255,.95) 45%, rgba(40,60,140,.9) 100%);
+  transition: opacity 1.5s ease; display: flex; align-items: center; justify-content: center;
+}
+#warp.show { opacity: 1; transition: opacity 1.5s ease; }
+#warp-text {
+  font-family: var(--disp); font-size: clamp(18px, 3vw, 34px); letter-spacing: .5em; text-indent: .5em;
+  color: #1a2440; opacity: 0; transition: opacity 1s ease .8s;
+}
+#warp.show #warp-text { opacity: 1; }
+
 /* ==================== MODALS ==================== */
 .modal { position: fixed; inset: 0; z-index: 85; background: rgba(2,3,6,.9); backdrop-filter: blur(14px); display: flex; flex-direction: column; }
 .modal-head { display: flex; align-items: flex-start; justify-content: space-between; padding: 34px 44px 20px; border-bottom: 1px solid rgba(239,230,216,.1); }
@@ -194,4 +272,14 @@ kbd {
   #insp-panel { left: 22px; bottom: 84px; max-width: 76vw; }
   #insp-nav { right: 22px; bottom: 84px; }
   #insp-close { top: 18px; right: 20px; }
+  #quest { top: 50px; left: 20px; font-size: 8px; }
+  #audio-widget { top: 64px; right: 18px; width: 128px; }
+  #insp-img { width: 150px; }
+  .menu-audio { width: 230px; }
+}
+
+/* hidden YouTube radio iframe — visible enough to keep playing */
+#yt-radio {
+  position: fixed; left: -2600px; top: -2600px; width: 6px; height: 6px;
+  opacity: 0.01; pointer-events: none;
 }

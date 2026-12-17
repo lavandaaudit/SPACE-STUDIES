@@ -7,6 +7,7 @@ const GALAXY_FRAG = /* glsl */`
 uniform float uTime;
 uniform vec3 uColor;
 uniform float uOpacity;
+uniform float uEmpower; // 0..1 — the gate awakens when all Star Keys are claimed
 varying vec2 vUv;
 varying float vSeed;
 
@@ -23,27 +24,27 @@ void main() {
   float ang = atan(c.y, c.x);
 
   // spiral arms
-  float swirl = ang + r * 5.2 - uTime * 0.05;
+  float swirl = ang + r * 5.2 - uTime * (0.05 + uEmpower * 0.12);
   float arms = sin(swirl * 2.0) * 0.5 + 0.5;
   float disk = smoothstep(1.0, 0.15, r);
   float n = noise(vec2(swirl * 1.6, r * 7.0) + vSeed * 20.0);
   float galaxy = disk * smoothstep(0.35, 0.9, arms * 0.65 + n * 0.5);
-  vec3 col = uColor * (0.35 + galaxy * 1.1);
+  vec3 col = uColor * (0.35 + galaxy * (1.1 + uEmpower * 0.8));
   // bright core
-  col += vec3(1.0, 0.95, 0.85) * smoothstep(0.34, 0.0, r) * 1.4;
+  col += vec3(1.0, 0.95, 0.85) * smoothstep(0.34, 0.0, r) * (1.4 + uEmpower * 1.2);
 
   // the crack: ridged noise line across the disc
   float line = c.x * 1.1 + n * 0.55 - 0.05;
-  float crack = smoothstep(0.11, 0.0, abs(line));
+  float crack = smoothstep(0.11 + uEmpower * 0.1, 0.0, abs(line));
   float rim = smoothstep(0.30, 0.0, abs(line)) - crack;
   rim = max(rim, 0.0);
 
-  float alpha = uOpacity * (galaxy * 0.85 + disk * 0.16);
+  float alpha = uOpacity * (galaxy * (0.85 + uEmpower * 0.1) + disk * 0.16);
   // punch a hole where the crack is (video shows through)
   alpha *= (1.0 - crack);
   // glowing rim around the fracture
-  col += vec3(1.0, 0.82, 0.55) * rim * (1.6 + sin(uTime * 2.6) * 0.5);
-  alpha = clamp(alpha + rim * 0.85, 0.0, 1.0);
+  col += vec3(1.0, 0.82, 0.55) * rim * ((1.6 + sin(uTime * 2.6) * 0.5) * (1.0 + uEmpower * 1.6));
+  alpha = clamp(alpha + rim * (0.85 + uEmpower * 0.7), 0.0, 1.0);
 
   // fade outside the ellipse
   alpha *= smoothstep(1.05, 0.86, max(abs(c.x), abs(c.y) * 0.62));
@@ -90,6 +91,7 @@ export class Rift {
       uTime: { value: 0 },
       uColor: { value: new THREE.Color('#6f86ff') },
       uOpacity: { value: 1 },
+      uEmpower: { value: 0 },
     };
     this.galaxy = new THREE.Mesh(
       new THREE.PlaneGeometry(w, h),
@@ -112,10 +114,11 @@ export class Rift {
     g.addColorStop(0, 'rgba(140,160,255,0.5)');
     g.addColorStop(1, 'rgba(0,0,0,0)');
     x.fillStyle = g; x.fillRect(0, 0, 128, 128);
-    const halo = new THREE.Sprite(new THREE.SpriteMaterial({
+    this.haloMat = new THREE.SpriteMaterial({
       map: new THREE.CanvasTexture(c), transparent: true, opacity: 0.5,
       blending: THREE.AdditiveBlending, depthWrite: false, fog: false,
-    }));
+    });
+    const halo = new THREE.Sprite(this.haloMat);
     halo.scale.set(w * 1.5, h * 1.5, 1);
     halo.position.z = -2;
     this.group.add(halo);
@@ -130,11 +133,12 @@ export class Rift {
     }
     const pg = new THREE.BufferGeometry();
     pg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    this.sparks = new THREE.Points(pg, new THREE.PointsMaterial({
+    this.sparkMat = new THREE.PointsMaterial({
       color: 0xaab8ff, size: 2.0, transparent: true, opacity: 0.75,
       blending: THREE.AdditiveBlending, depthWrite: false, fog: false, sizeAttenuation: true,
       map: sparkTex(), alphaTest: 0.05,
-    }));
+    });
+    this.sparks = new THREE.Points(pg, this.sparkMat);
     this.group.add(this.sparks);
   }
 
@@ -173,9 +177,19 @@ export class Rift {
     if (!active && this._video && !this._video.paused) this._video.pause();
   }
 
+  // The gate awakens when the traveler holds all Star Keys.
+  setEmpowered(on) {
+    this.empowered = on;
+  }
+
   update(t, dt) {
     this.galaxyUniforms.uTime.value = t;
-    this.sparks.rotation.z = t * 0.02;
+    const target = this.empowered ? 1 : 0;
+    const g = this.galaxyUniforms.uEmpower;
+    g.value += (target - g.value) * Math.min(1, dt * 0.8);
+    if (this.haloMat) this.haloMat.opacity = 0.5 + g.value * 0.5;
+    if (this.sparkMat) this.sparkMat.opacity = 0.75 + g.value * 0.25;
+    this.sparks.rotation.z = t * (0.02 + g.value * 0.1);
     this.group.position.y += Math.sin(t * 0.24) * 0.008;
   }
 }

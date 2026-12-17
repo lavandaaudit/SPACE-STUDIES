@@ -5,6 +5,10 @@ import { Starfield } from './world/Starfield.js';
 import { Nebula } from './world/Nebula.js';
 import { Environment } from './world/Environment.js';
 import { Sun } from './world/Sun.js';
+import { CosmicWeb } from './world/CosmicWeb.js';
+import { TimeFlow } from './world/TimeFlow.js';
+import { Fractals } from './world/Fractals.js';
+import { SkyFX } from './world/SkyFX.js';
 import { PaintingManager } from './gallery/PaintingManager.js';
 import { PaintingInspector } from './gallery/PaintingInspector.js';
 import { FlightController } from './flight/FlightController.js';
@@ -15,6 +19,7 @@ import { Intro } from './interface/Intro.js';
 import { LoadingScreen } from './interface/LoadingScreen.js';
 import { AudioManager } from './audio/AudioManager.js';
 import { SpaceWeather } from './utils/SpaceWeather.js';
+import { Quest } from './quest/Quest.js';
 
 // ---------------------------------------------------------------- WebGL check
 function webglAvailable() {
@@ -91,6 +96,27 @@ const nebula = new Nebula(worldGroup, collection.zones, pathPoints);
 const environment = new Environment(worldGroup, collection);
 const sun = new Sun(skyGroup);
 
+// ---- THE COSMIC WEB hologram (between the first two worlds, high above the corridor)
+const webCenter = midpoint(collection.zones[0].center, collection.zones[1].center, 1.15, 120);
+const cosmicWeb = new CosmicWeb(worldGroup, webCenter);
+
+// ---- THE FLOW OF TIME (river of moments + epoch rings)
+const zoneCenters = collection.zones.map(z => new THREE.Vector3().fromArray(z.center));
+const timeFlow = new TimeFlow(worldGroup, zoneCenters);
+
+// ---- FRACTAL holograms
+const fractalSpots = [
+  { position: [zoneCenters[2].x - 130, zoneCenters[2].y + 60, zoneCenters[2].z - 90], size: 62 },
+  { position: [zoneCenters[1].x + 120, zoneCenters[1].y + 90, zoneCenters[1].z - 60], size: 48 },
+  { position: [zoneCenters[3].x + 90, zoneCenters[3].y + 40, zoneCenters[3].z + 120], size: 72 },
+  { position: [zoneCenters[4].x - 100, zoneCenters[4].y + 80, zoneCenters[4].z - 110], size: 56 },
+  { position: [zoneCenters[5].x + 140, zoneCenters[5].y - 30, zoneCenters[5].z + 90], size: 66 },
+];
+const fractals = new Fractals(worldGroup, fractalSpots);
+
+// ---- auroras + meteors
+const skyFX = new SkyFX(worldGroup, collection.zones);
+
 const ambient = new THREE.AmbientLight(0xffffff, 1.9);
 scene.add(ambient);
 const hemi = new THREE.HemisphereLight(0x8899bb, 0x201408, 0.85);
@@ -102,10 +128,11 @@ loading.set(0.52, 'HANGING THE PAINTINGS');
 
 // ---------------------------------------------------------------- gallery
 const manager = new PaintingManager(scene, collection, renderer);
+manager.registerExternal(cosmicWeb.getManagerItems());
 const inspector = new PaintingInspector(camera, manager);
 const flight = new FlightController(camera, renderer.domElement);
 
-// living typography
+// living typography — the story whispered along the path
 const livingTexts = collection.messages.map((m, i) =>
   new LivingText(m.text, m.position, { mode: i % 4, width: i === 0 ? 40 : 50 }));
 for (const lt of livingTexts) worldGroup.add(lt.points);
@@ -115,8 +142,11 @@ loading.set(0.68, 'LISTENING TO THE SUN');
 // ---------------------------------------------------------------- interfaces
 const hud = new HUD();
 const audio = new AudioManager();
-const menu = new Menu(collection);
+const menu = new Menu(collection, audio);
 const intro = new Intro();
+
+// the story: six Star Keys open the way between galaxies
+const quest = new Quest(manager, hud);
 
 // space weather -> sun + HUD
 const weather = new SpaceWeather();
@@ -135,7 +165,9 @@ function enterFlight() {
   flight.setMode('flight');
   hud.show();
   menu.hide();
-  audio.chime('ui');
+  // the music wakes the moment the traveler appears in the world
+  audio.startWorld();
+  quest.begin();
 }
 
 flight.onEnter = enterFlight;
@@ -145,17 +177,14 @@ menu.onEnter = () => {
   enterFlight();
 };
 
-menu.onSound = () => {
-  const on = audio.toggle();
-  menu.setSoundLabel(on);
-};
-
 menu.onFlyTo = (id) => {
   const item = manager.all.find(x => x.data.id === id);
   if (!item) return;
   started = true;
   hud.show();
   menu.hide();
+  audio.startWorld();
+  quest.begin();
   const pose = fitPose(item);
   const dist = camera.position.distanceTo(item.obj.position);
   const dur = Math.min(5, Math.max(2.4, dist / 60));
@@ -164,6 +193,8 @@ menu.onFlyTo = (id) => {
   flight.autopilotTo(pose, dur, () => {
     inspector.open(item, true);
     flight.setMode('inspect');
+    audio.chime('open');
+    quest.onInspect(item);
   });
 };
 
@@ -174,7 +205,9 @@ function fitPose(item) {
   const h = d.scale ? d.scale[1] : 24;
   const dh = (h / 2) / Math.tan(fov / 2) * 1.42;
   const dw = (w / 2) / (Math.tan(fov / 2) * camera.aspect) * 1.38;
-  const dist = Math.max(3.6, Math.min(70, Math.max(dh, dw)));
+  const cap = item.kind === 'rift' ? 95 : 130;
+  const dist = Math.max(3.6, Math.min(cap, Math.max(dh, dw)));
+  if (item.kind === 'rift') dist *= 1.35;
   const normal = new THREE.Vector3(0, 0, 1).applyQuaternion(item.obj.quaternion);
   const pos = item.obj.position.clone().addScaledVector(normal, dist);
   const m = new THREE.Matrix4().lookAt(pos, item.obj.position, new THREE.Vector3(0, 1, 0));
@@ -189,6 +222,7 @@ flight.onInteract = () => {
       inspector.open(item);
       flight.setMode('inspect');
       audio.chime('open');
+      quest.onInspect(item);
     }
   } else if (flight.mode === 'inspect') {
     inspector.close();
@@ -221,10 +255,31 @@ flight.onLockError = () => {
   hud.toast('CLICK THE SKY TO CONTINUE FLYING', 3600);
 };
 
+// M — music, N — sound (keyboard shortcuts)
 flight.onToggleSound = () => {
-  const on = audio.toggle();
-  menu.setSoundLabel(on);
+  const on = audio.toggleMusic();
+  menu.setMusicLabel(on);
 };
+
+window.addEventListener('keydown', (e) => {
+  if (e.code === 'KeyN') {
+    const on = audio.toggleSfx();
+    menu.setSoundLabel(on);
+  }
+});
+
+// audio widget (HUD) — mirrors the menu sliders
+function wireAudioWidget() {
+  const mBtn = document.getElementById('a-music-btn');
+  const sBtn = document.getElementById('a-sound-btn');
+  const mVol = document.getElementById('a-music-vol');
+  const sVol = document.getElementById('a-sound-vol');
+  mBtn.addEventListener('click', () => { menu.setMusicLabel(audio.toggleMusic()); });
+  sBtn.addEventListener('click', () => { menu.setSoundLabel(audio.toggleSfx()); });
+  mVol.addEventListener('input', () => audio.setMusicVolume(parseFloat(mVol.value)));
+  sVol.addEventListener('input', () => audio.setSfxVolume(parseFloat(sVol.value)));
+}
+wireAudioWidget();
 
 inspector.onModeChange = (open) => {
   if (!open) {
@@ -249,6 +304,26 @@ zones.onZoneChange = (zone) => {
   audio.chime('ui');
 };
 
+// ---------------------------------------------------------------- quest finale
+const gateRift = manager.rifts.find(r => r.data.id === 'rift-galaxy');
+quest.onEmpower = () => {
+  if (gateRift) gateRift.setEmpowered(true);
+};
+quest.onJump = (galaxyN) => {
+  audio.warpWhoosh();
+  const warp = document.getElementById('warp');
+  warp.classList.add('show');
+  if (gateRift) gateRift.setEmpowered(false);
+  setTimeout(() => {
+    // arrive in the next universe — the familiar spawn, a new sky
+    camera.position.fromArray(collection.spawn.position);
+    camera.lookAt(new THREE.Vector3().fromArray(collection.spawn.look_at));
+    flight.syncFromCamera();
+    flight.setMode('flight');
+  }, 2400);
+  setTimeout(() => warp.classList.remove('show'), 3400);
+};
+
 // ---------------------------------------------------------------- intro
 loading.set(0.9, 'ALIGNING CONSTELLATIONS');
 loading.finish();
@@ -257,7 +332,7 @@ intro.play(() => {
   flight.setMode('menu');
   menu.show();
   hud.hide();
-  setTimeout(() => hud.toast('FLY TO THE FIRST WORLD — THE SUN WILL FOLLOW YOU FROM AFAR', 5200), 900);
+  setTimeout(() => hud.toast('FLY TO THE FIRST WORLD — THE MUSIC WILL FOLLOW YOU IN', 5200), 900);
 });
 
 // ---------------------------------------------------------------- resize
@@ -301,6 +376,10 @@ function animate() {
   nebula.update(elapsed, dt, camera.position);
   environment.update(elapsed, dt, palette);
   sun.update(dt, elapsed, camera.position);
+  cosmicWeb.update(elapsed, dt);
+  timeFlow.update(elapsed, dt, palette);
+  fractals.update(elapsed, dt);
+  skyFX.update(elapsed, dt, camera);
 
   manager.setTime(elapsed);
   manager.inspected = inspector.active ? inspector.item : null;
@@ -309,6 +388,7 @@ function animate() {
   for (const lt of livingTexts) lt.update(dt, elapsed, camera);
 
   inspector.update(dt);
+  quest.update(camera);
 
   // HUD throttled updates
   hudTimer -= dt;
@@ -319,7 +399,14 @@ function animate() {
     const cur = manager.current;
     hud.setCrosshair(!!cur);
     if (flight.mode === 'flight') {
-      hud.setPrompt(cur ? cur.data.title : null, cur && cur.kind === 'rift' ? 'ENTER THE RIFT' : 'INSPECT');
+      let action = 'INSPECT';
+      if (cur) {
+        if (cur.kind === 'rift') action = 'ENTER THE RIFT';
+        else if (cur.kind === 'holo') action = 'REVEAL THE MEMORY';
+        else if (cur.data.starKey && !quest.hasKey(cur.data.id)) action = 'CLAIM THE STAR KEY';
+        else if (cur.data.starKey) action = 'KEY ALREADY YOURS';
+      }
+      hud.setPrompt(cur ? cur.data.title : null, cur ? action : 'INSPECT');
     } else if (flight.mode !== 'menu' || !menu.visible) {
       hud.setPrompt(null);
     }
@@ -335,3 +422,15 @@ function animate() {
   renderer.render(scene, camera);
 }
 animate();
+
+// ---------------------------------------------------------------- helpers
+function midpoint(a, b, liftK = 1, liftY = 0) {
+  return [
+    (a[0] + b[0]) / 2,
+    (a[1] + b[1]) / 2 * liftK + liftY,
+    (a[2] + b[2]) / 2,
+  ];
+}
+
+// small debug handle for console tinkering
+window.IBONARIUM = { quest, audio, manager, inspector, flight, zones };

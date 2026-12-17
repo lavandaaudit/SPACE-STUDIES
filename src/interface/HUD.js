@@ -1,6 +1,7 @@
 import { CONFIG } from '../config.js';
 
-// Minimal elegant HUD: crosshair, zone banners, prompts, speed, solar readout.
+// Elegant HUD: crosshair, zone banners, prompts, speed, solar readout,
+// quest tracker (Star Keys + galaxy number) and the audio volume widget.
 
 export class HUD {
   constructor() {
@@ -17,9 +18,13 @@ export class HUD {
       solar: document.getElementById('solar'),
       speed: document.getElementById('speed'),
       hints: document.getElementById('hints'),
+      quest: document.getElementById('quest'),
+      questKeys: document.getElementById('quest-keys'),
+      questGalaxy: document.getElementById('quest-galaxy'),
     };
     this._zoneTimer = null;
     this._toastTimer = null;
+    this._flashTimer = null;
   }
 
   show() { this.el.hud.classList.remove('hidden'); }
@@ -70,6 +75,32 @@ export class HUD {
     const d = weather.describe();
     this.el.solar.innerHTML = `${d.line1}<br/><span style="opacity:.7">${d.line2}</span>`;
     this.el.solar.classList.toggle('storm', weather.storm);
+  }
+
+  /* ---------- quest tracker ---------- */
+  setQuest(n, total) {
+    if (!this.el.questKeys) return;
+    this.el.questKeys.innerHTML = `STAR KEYS <b>${n} / ${total}</b>`;
+    const dots = [];
+    for (let i = 0; i < total; i++) {
+      dots.push(`<span class="key-dot${i < n ? ' lit' : ''}"></span>`);
+    }
+    this.el.questKeys.innerHTML = `STAR KEYS <b>${n} / ${total}</b> <span class="key-row">${dots.join('')}</span>`;
+  }
+
+  setGalaxy(n) {
+    if (!this.el.questGalaxy) return;
+    const r = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'][Math.min(n, 10) - 1] || n;
+    this.el.questGalaxy.textContent = `GALAXY ${r}`;
+  }
+
+  questFlash() {
+    if (!this.el.quest) return;
+    this.el.quest.classList.remove('flash');
+    void this.el.quest.offsetWidth; // restart animation
+    this.el.quest.classList.add('flash');
+    clearTimeout(this._flashTimer);
+    this._flashTimer = setTimeout(() => this.el.quest.classList.remove('flash'), 3200);
   }
 
   flashHintBounds() {

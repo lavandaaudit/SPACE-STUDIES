@@ -226,30 +226,31 @@
    "known_title": false,
    "zone": 1,
    "scale": [
-    15.98,
-    16.33
+    13.58,
+    13.88
    ],
    "position": [
-    301.2,
-    35.1,
-    -233.6
+    306.5,
+    35.9,
+    -231.8
    ],
    "rotation": [
     0.037,
     -3.114,
     -0.033
    ],
-   "frame": "ornate"
+   "frame": "ornate",
+   "_mult": 0.85
   },
   {
    "id": "img-02",
    "type": "image",
    "filename": "assets/paintings/painting02.jpg",
    "src_file": "photo_2023-02-19_18-18-27.jpg",
-   "title": "Untitled Study II",
+   "title": "Untitled Study II — Star Key of White Dimension",
    "year": "n.d.",
    "medium": "Oil on canvas",
-   "description": "Original oil painting. Title and description await archival research.",
+   "description": "Original oil painting. Title and description await archival research. A Star Key sleeps inside this canvas — inspect it to claim the key of this world.",
    "px": [
     1280,
     720
@@ -258,20 +259,22 @@
    "known_title": false,
    "zone": 5,
    "scale": [
-    14.17,
-    7.97
+    20.55,
+    11.56
    ],
    "position": [
-    -719.3,
-    326.8,
-    -321.7
+    -718.8,
+    323.5,
+    -319.8
    ],
    "rotation": [
     -0.031,
     -1.48,
     -0.007
    ],
-   "frame": "ornate"
+   "frame": "ornate",
+   "_mult": 1.45,
+   "starKey": true
   },
   {
    "id": "img-03",
@@ -290,20 +293,21 @@
    "known_title": false,
    "zone": 1,
    "scale": [
-    5.76,
-    8.1
+    9.79,
+    13.77
    ],
    "position": [
-    237.3,
-    72.6,
-    -327.3
+    542.3,
+    114.7,
+    107.6
    ],
    "rotation": [
-    -0.054,
-    1.401,
-    0.043
+    -0.017,
+    -2.554,
+    -0.026
    ],
-   "frame": "ornate"
+   "frame": "ornate",
+   "_mult": 1.7
   },
   {
    "id": "img-04",
@@ -322,20 +326,21 @@
    "known_title": false,
    "zone": 2,
    "scale": [
-    20.25,
-    11.39
+    62.7,
+    35.27
    ],
    "position": [
-    515.4,
-    135.0,
-    230.0
+    511.6,
+    139.5,
+    227.3
    ],
    "rotation": [
     0.046,
     3.005,
     0.016
    ],
-   "frame": "minimal"
+   "frame": "minimal",
+   "_mult": 3.096221378724363
   },
   {
    "id": "img-05",
@@ -354,30 +359,31 @@
    "known_title": false,
    "zone": 4,
    "scale": [
-    12.62,
-    7.1
+    15.14,
+    8.52
    ],
    "position": [
-    -564.1,
-    220.8,
-    411.4
+    -654.6,
+    203.6,
+    340.0
    ],
    "rotation": [
-    -0.026,
-    -0.077,
-    0.005
+    -0.046,
+    0.745,
+    0.031
    ],
-   "frame": "minimal"
+   "frame": "minimal",
+   "_mult": 1.2
   },
   {
    "id": "img-06",
    "type": "image",
    "filename": "assets/paintings/painting06.jpg",
    "src_file": "photo_2023-09-01_13-17-22 (2).jpg",
-   "title": "Untitled Study VI",
+   "title": "Untitled Study VI — Star Key of Amber Universe",
    "year": "n.d.",
    "medium": "Oil on canvas",
-   "description": "Original oil painting. Title and description await archival research.",
+   "description": "Original oil painting. Title and description await archival research. A Star Key sleeps inside this canvas — inspect it to claim the key of this world.",
    "px": [
     869,
     1280
@@ -386,20 +392,22 @@
    "known_title": false,
    "zone": 0,
    "scale": [
-    4.56,
-    6.71
+    7.75,
+    11.41
    ],
    "position": [
-    -11.9,
-    -2.9,
-    -311.9
+    -15.5,
+    0.6,
+    -311.6
    ],
    "rotation": [
     0.027,
     -1.507,
     0.043
    ],
-   "frame": "none"
+   "frame": "none",
+   "_mult": 1.7,
+   "starKey": true
   },
   {
    "id": "img-07",
@@ -422,16 +430,17 @@
     8.1
    ],
    "position": [
-    -115.5,
-    7.1,
-    -250.1
+    -117.1,
+    2.6,
+    -255.5
    ],
    "rotation": [
     0.039,
     3.026,
     0.041
    ],
-   "frame": "minimal"
+   "frame": "minimal",
+   "_mult": 1.0
   },
   {
    "id": "img-08",
@@ -450,30 +459,31 @@
    "known_title": false,
    "zone": 3,
    "scale": [
-    4.13,
-    6.72
+    2.97,
+    4.84
    ],
    "position": [
-    67.7,
-    176.2,
-    619.7
+    -483.5,
+    292.6,
+    622.1
    ],
    "rotation": [
-    0.027,
-    1.367,
-    -0.042
+    -0.008,
+    2.637,
+    -0.027
    ],
-   "frame": "ornate"
+   "frame": "ornate",
+   "_mult": 0.72
   },
   {
    "id": "img-09",
    "type": "image",
    "filename": "assets/paintings/painting09.jpg",
    "src_file": "photo_2024-02-05_11-37-35.jpg",
-   "title": "Untitled Study IX",
+   "title": "Untitled Study IX — Star Key of Emerald Space",
    "year": "n.d.",
    "medium": "Oil on canvas",
-   "description": "Original oil painting. Title and description await archival research.",
+   "description": "Original oil painting. Title and description await archival research. A Star Key sleeps inside this canvas — inspect it to claim the key of this world.",
    "px": [
     572,
     862
@@ -482,30 +492,32 @@
    "known_title": false,
    "zone": 2,
    "scale": [
-    4.97,
-    7.49
+    7.21,
+    10.86
    ],
    "position": [
-    611.8,
-    97.1,
-    152.4
+    616.1,
+    93.0,
+    148.2
    ],
    "rotation": [
     -0.031,
     -1.627,
     -0.005
    ],
-   "frame": "minimal"
+   "frame": "minimal",
+   "_mult": 1.45,
+   "starKey": true
   },
   {
    "id": "img-10",
    "type": "image",
    "filename": "assets/paintings/painting10.jpg",
    "src_file": "photo_2024-02-07_10-12-58.jpg",
-   "title": "Untitled Study X",
+   "title": "Untitled Study X — Star Key of Magenta Void",
    "year": "n.d.",
    "medium": "Oil on canvas",
-   "description": "Original oil painting. Title and description await archival research.",
+   "description": "Original oil painting. Title and description await archival research. A Star Key sleeps inside this canvas — inspect it to claim the key of this world.",
    "px": [
     798,
     1280
@@ -514,20 +526,22 @@
    "known_title": false,
    "zone": 1,
    "scale": [
-    9.65,
-    15.47
+    6.95,
+    11.14
    ],
    "position": [
-    384.9,
-    51.9,
-    -324.8
+    382.4,
+    45.9,
+    -327.4
    ],
    "rotation": [
     0.002,
     -1.272,
     0.016
    ],
-   "frame": "minimal"
+   "frame": "minimal",
+   "_mult": 0.72,
+   "starKey": true
   },
   {
    "id": "img-11",
@@ -546,30 +560,31 @@
    "known_title": false,
    "zone": 5,
    "scale": [
-    6.42,
-    9.94
+    19.87,
+    30.77
    ],
    "position": [
-    -754.4,
-    295.4,
-    -372.1
+    70.8,
+    174.2,
+    -418.3
    ],
    "rotation": [
-    0.015,
-    -0.545,
-    0.045
+    0.006,
+    0.584,
+    -0.025
    ],
-   "frame": "ornate"
+   "frame": "ornate",
+   "_mult": 3.0951389511166703
   },
   {
    "id": "img-12",
    "type": "image",
    "filename": "assets/paintings/painting12.jpg",
    "src_file": "photo_2024-02-08_10-52-26.jpg",
-   "title": "Untitled Study XII",
+   "title": "Untitled Study XII — Star Key of Ice Galaxy",
    "year": "n.d.",
    "medium": "Oil on canvas",
-   "description": "Original oil painting. Title and description await archival research.",
+   "description": "Original oil painting. Title and description await archival research. A Star Key sleeps inside this canvas — inspect it to claim the key of this world.",
    "px": [
     1000,
     1280
@@ -578,20 +593,22 @@
    "known_title": false,
    "zone": 3,
    "scale": [
-    9.83,
-    12.58
+    8.36,
+    10.69
    ],
    "position": [
-    223.4,
+    218.9,
     162.7,
-    637.8
+    634.8
    ],
    "rotation": [
     0.002,
     -1.541,
     0.026
    ],
-   "frame": "minimal"
+   "frame": "minimal",
+   "_mult": 0.85,
+   "starKey": true
   },
   {
    "id": "img-13",
@@ -610,20 +627,21 @@
    "known_title": false,
    "zone": 2,
    "scale": [
-    12.48,
-    15.96
+    18.1,
+    23.14
    ],
    "position": [
-    536.9,
-    104.8,
-    66.2
+    287.6,
+    188.5,
+    -27.0
    ],
    "rotation": [
     0.021,
-    -0.394,
-    -0.022
+    0.6,
+    0.008
    ],
-   "frame": "ornate"
+   "frame": "ornate",
+   "_mult": 1.45
   },
   {
    "id": "img-14",
@@ -642,20 +660,21 @@
    "known_title": false,
    "zone": 1,
    "scale": [
-    8.95,
-    12.59
+    18.35,
+    25.81
    ],
    "position": [
-    293.1,
-    45.2,
-    -397.3
+    535.0,
+    -31.2,
+    -97.3
    ],
    "rotation": [
-    -0.007,
-    -0.053,
-    0.037
+    -0.028,
+    -2.343,
+    -0.039
    ],
-   "frame": "minimal"
+   "frame": "minimal",
+   "_mult": 2.05
   },
   {
    "id": "img-15",
@@ -674,20 +693,21 @@
    "known_title": false,
    "zone": 5,
    "scale": [
-    8.35,
-    12.63
+    14.19,
+    21.47
    ],
    "position": [
-    -876.1,
-    310.3,
-    -301.7
+    5.5,
+    -33.3,
+    -204.7
    ],
    "rotation": [
-    0.008,
-    1.927,
-    -0.018
+    0.044,
+    2.315,
+    -0.007
    ],
-   "frame": "ornate"
+   "frame": "ornate",
+   "_mult": 1.7
   },
   {
    "id": "img-16",
@@ -706,30 +726,31 @@
    "known_title": false,
    "zone": 2,
    "scale": [
-    8.7,
-    11.98
+    10.44,
+    14.38
    ],
    "position": [
-    447.2,
-    110.3,
-    153.2
+    433.7,
+    171.2,
+    453.5
    ],
    "rotation": [
-    -0.048,
-    1.688,
-    0.037
+    0.028,
+    -3.007,
+    -0.015
    ],
-   "frame": "ornate"
+   "frame": "ornate",
+   "_mult": 1.2
   },
   {
    "id": "img-17",
    "type": "image",
    "filename": "assets/paintings/painting17.jpg",
    "src_file": "photo_2026-05-06_22-15-41.jpg",
-   "title": "Untitled Study XVII",
+   "title": "Untitled Study XVII — Star Key of Crimson World",
    "year": "n.d.",
    "medium": "Oil on canvas",
-   "description": "Original oil painting. Title and description await archival research.",
+   "description": "Original oil painting. Title and description await archival research. A Star Key sleeps inside this canvas — inspect it to claim the key of this world.",
    "px": [
     916,
     1280
@@ -742,16 +763,18 @@
     12.76
    ],
    "position": [
-    -487.6,
-    223.7,
-    490.8
+    -485.6,
+    218.1,
+    495.3
    ],
    "rotation": [
     0.035,
     -1.784,
     0.007
    ],
-   "frame": "ornate"
+   "frame": "ornate",
+   "_mult": 1.0,
+   "starKey": true
   },
   {
    "id": "img-18",
@@ -770,20 +793,21 @@
    "known_title": true,
    "zone": 5,
    "scale": [
-    11.64,
-    11.37
+    34.35,
+    33.56
    ],
    "position": [
-    -723.4,
-    318.2,
-    -272.1
+    -721.8,
+    324.1,
+    -278.1
    ],
    "rotation": [
     0.009,
     -2.29,
     0.041
    ],
-   "frame": "minimal"
+   "frame": "minimal",
+   "_mult": 2.951292779371944
   },
   {
    "id": "img-19",
@@ -802,20 +826,21 @@
    "known_title": true,
    "zone": 0,
    "scale": [
-    23.56,
-    15.16
+    20.03,
+    12.89
    ],
    "position": [
-    -94.9,
-    -1.7,
-    -407.3
+    -251.0,
+    -122.7,
+    4.8
    ],
    "rotation": [
-    -0.048,
-    -0.164,
-    0.039
+    0.031,
+    2.656,
+    -0.008
    ],
-   "frame": "minimal"
+   "frame": "minimal",
+   "_mult": 0.85
   },
   {
    "id": "img-20",
@@ -834,20 +859,21 @@
    "known_title": true,
    "zone": 5,
    "scale": [
-    21.21,
-    11.6
+    36.06,
+    19.72
    ],
    "position": [
-    -841.6,
-    324.0,
-    -379.4
+    -443.6,
+    234.8,
+    -154.2
    ],
    "rotation": [
-    -0.01,
-    0.446,
-    0.033
+    -0.046,
+    -2.033,
+    0.031
    ],
-   "frame": "minimal"
+   "frame": "minimal",
+   "_mult": 1.7
   },
   {
    "id": "img-21",
@@ -866,20 +892,21 @@
    "known_title": true,
    "zone": 3,
    "scale": [
-    9.29,
-    12.4
+    19.04,
+    25.42
    ],
    "position": [
-    118.3,
-    196.9,
-    540.5
+    170.7,
+    296.6,
+    288.6
    ],
    "rotation": [
-    -0.022,
-    0.149,
-    0.045
+    -0.014,
+    -0.337,
+    -0.022
    ],
-   "frame": "ornate"
+   "frame": "ornate",
+   "_mult": 2.05
   },
   {
    "id": "img-22",
@@ -898,20 +925,21 @@
    "known_title": true,
    "zone": 0,
    "scale": [
-    17.02,
-    16.74
+    12.25,
+    12.05
    ],
    "position": [
-    -168.8,
-    -11.3,
-    -327.2
+    -10.1,
+    -122.3,
+    -374.0
    ],
    "rotation": [
-    0.017,
-    1.275,
-    -0.041
+    0.009,
+    0.692,
+    0.009
    ],
-   "frame": "minimal"
+   "frame": "minimal",
+   "_mult": 0.72
   },
   {
    "id": "img-23",
@@ -930,20 +958,21 @@
    "known_title": true,
    "zone": 4,
    "scale": [
-    7.67,
-    7.54
+    9.2,
+    9.05
    ],
    "position": [
-    -659.6,
-    228.3,
-    480.9
+    -518.0,
+    351.5,
+    -95.1
    ],
    "rotation": [
-    0.001,
-    1.516,
-    -0.019
+    -0.011,
+    -0.882,
+    0.005
    ],
-   "frame": "minimal"
+   "frame": "minimal",
+   "_mult": 1.2
   },
   {
    "id": "img-24",
@@ -966,16 +995,17 @@
     17.63
    ],
    "position": [
-    -558.9,
-    231.9,
-    552.5
+    -560.2,
+    236.5,
+    553.9
    ],
    "rotation": [
     0.015,
     -2.585,
     0.01
    ],
-   "frame": "ornate"
+   "frame": "ornate",
+   "_mult": 1.0
   },
   {
    "id": "img-25",
@@ -994,20 +1024,21 @@
    "known_title": true,
    "zone": 5,
    "scale": [
-    12.88,
-    12.66
+    33.28,
+    32.71
    ],
    "position": [
-    -807.9,
-    317.4,
-    -226.2
+    -811.8,
+    314.9,
+    -224.5
    ],
    "rotation": [
     -0.014,
     2.84,
     0.027
    ],
-   "frame": "ornate"
+   "frame": "ornate",
+   "_mult": 2.583632539432364
   },
   {
    "id": "img-26",
@@ -1026,20 +1057,21 @@
    "known_title": true,
    "zone": 3,
    "scale": [
-    12.77,
-    12.56
+    18.52,
+    18.21
    ],
    "position": [
-    141.6,
-    182.7,
-    707.1
+    143.5,
+    178.7,
+    711.1
    ],
    "rotation": [
     0.02,
     3.033,
     -0.034
    ],
-   "frame": "minimal"
+   "frame": "minimal",
+   "_mult": 1.45
   },
   {
    "id": "img-27",
@@ -1058,20 +1090,21 @@
    "known_title": true,
    "zone": 5,
    "scale": [
-    9.9,
-    9.71
+    8.42,
+    8.25
    ],
    "position": [
-    -852.4,
-    334.6,
-    -252.6
+    -738.8,
+    304.5,
+    -78.2
    ],
    "rotation": [
-    0.001,
-    2.27,
-    0.039
+    0.036,
+    -3.081,
+    -0.019
    ],
-   "frame": "ornate"
+   "frame": "ornate",
+   "_mult": 0.85
   },
   {
    "id": "img-28",
@@ -1094,16 +1127,17 @@
     16.43
    ],
    "position": [
-    -798.8,
-    316.5,
-    -414.7
+    -1132.1,
+    201.7,
+    -114.1
    ],
    "rotation": [
-    0.014,
-    0.256,
-    0.017
+    0.035,
+    2.461,
+    0.012
    ],
-   "frame": "none"
+   "frame": "none",
+   "_mult": 1.0
   },
   {
    "id": "vid-01",
@@ -1122,20 +1156,21 @@
    "known_title": false,
    "zone": 4,
    "scale": [
-    19.56,
-    11
+    14.08,
+    7.92
    ],
    "position": [
-    -511.8,
-    244.5,
-    417.0
+    -814.9,
+    385.8,
+    338.5
    ],
    "rotation": [
-    0.022,
-    -0.64,
-    -0.013
+    -0.01,
+    1.723,
+    -0.0
    ],
-   "frame": "minimal"
+   "frame": "minimal",
+   "_mult": 0.72
   },
   {
    "id": "vid-02",
@@ -1154,20 +1189,21 @@
    "known_title": false,
    "zone": 4,
    "scale": [
-    16.31,
-    11
+    13.86,
+    9.35
    ],
    "position": [
-    -618.5,
-    258.9,
-    428.6
+    -878.4,
+    405.9,
+    -4.9
    ],
    "rotation": [
-    0.027,
-    0.441,
+    -0.016,
+    0.844,
     0.015
    ],
-   "frame": "minimal"
+   "frame": "minimal",
+   "_mult": 0.85
   },
   {
    "id": "vid-03",
@@ -1186,20 +1222,21 @@
    "known_title": false,
    "zone": 4,
    "scale": [
-    14.0,
-    7.74
+    28.7,
+    15.87
    ],
    "position": [
-    -641.7,
-    266.6,
-    529.7
+    -759.5,
+    384.4,
+    381.0
    ],
    "rotation": [
-    -0.025,
-    2.405,
-    -0.021
+    -0.012,
+    1.098,
+    0.009
    ],
-   "frame": "none"
+   "frame": "none",
+   "_mult": 2.05
   },
   {
    "id": "vid-04",
@@ -1218,20 +1255,21 @@
    "known_title": false,
    "zone": 4,
    "scale": [
-    17.1,
-    9.62
+    50.31,
+    28.3
    ],
    "position": [
-    -520.0,
-    221.5,
-    559.8
+    -525.4,
+    226.1,
+    559.1
    ],
    "rotation": [
     -0.054,
     -2.365,
     0.032
    ],
-   "frame": "minimal"
+   "frame": "minimal",
+   "_mult": 2.9418375965066694
   },
   {
    "id": "vid-05",
@@ -1251,19 +1289,20 @@
    "zone": 3,
    "scale": [
     16.31,
-    11
+    11.0
    ],
    "position": [
-    196.3,
-    195.5,
-    568.8
+    -344.0,
+    304.5,
+    300.1
    ],
    "rotation": [
-    0.018,
-    -0.729,
-    -0.03
+    0.02,
+    -0.314,
+    0.021
    ],
-   "frame": "none"
+   "frame": "none",
+   "_mult": 1.0
   },
   {
    "id": "vid-06",
@@ -1282,20 +1321,21 @@
    "known_title": false,
    "zone": 3,
    "scale": [
-    11.83,
-    6.55
+    10.06,
+    5.57
    ],
    "position": [
-    55.1,
-    172.9,
-    580.5
+    -339.5,
+    186.1,
+    1011.8
    ],
    "rotation": [
-    -0.02,
-    1.208,
-    -0.015
+    0.036,
+    2.139,
+    0.002
    ],
-   "frame": "minimal"
+   "frame": "minimal",
+   "_mult": 0.85
   },
   {
    "id": "vid-07",
@@ -1314,20 +1354,21 @@
    "known_title": false,
    "zone": 3,
    "scale": [
-    12.16,
-    6.73
+    14.59,
+    8.08
    ],
    "position": [
-    65.0,
-    179.4,
-    680.3
+    -59.9,
+    216.3,
+    395.8
    ],
    "rotation": [
-    0.014,
-    2.196,
-    -0.006
+    0.03,
+    0.88,
+    -0.038
    ],
-   "frame": "none"
+   "frame": "none",
+   "_mult": 1.2
   },
   {
    "id": "vid-08",
@@ -1346,20 +1387,21 @@
    "known_title": false,
    "zone": 3,
    "scale": [
-    18.21,
-    10.24
+    30.96,
+    17.41
    ],
    "position": [
-    190.3,
-    200.5,
-    707.5
+    186.5,
+    196.2,
+    701.8
    ],
    "rotation": [
     0.019,
     -2.507,
     0.043
    ],
-   "frame": "minimal"
+   "frame": "minimal",
+   "_mult": 1.7
   },
   {
    "id": "vid-09",
@@ -1378,20 +1420,21 @@
    "known_title": false,
    "zone": 2,
    "scale": [
-    11.28,
-    7.61
+    8.12,
+    5.48
    ],
    "position": [
-    570.4,
-    120.9,
-    85.2
+    194.8,
+    96.0,
+    487.7
    ],
    "rotation": [
-    0.007,
-    -0.874,
-    0.027
+    0.012,
+    2.102,
+    0.004
    ],
-   "frame": "minimal"
+   "frame": "minimal",
+   "_mult": 0.72
   },
   {
    "id": "vid-10",
@@ -1410,20 +1453,21 @@
    "known_title": false,
    "zone": 2,
    "scale": [
-    18.01,
-    9.96
+    36.92,
+    20.42
    ],
    "position": [
-    480.4,
-    121.8,
-    97.0
+    362.8,
+    200.4,
+    -414.9
    ],
    "rotation": [
-    0.026,
-    0.431,
-    -0.003
+    0.009,
+    0.267,
+    0.012
    ],
-   "frame": "minimal"
+   "frame": "minimal",
+   "_mult": 2.05
   },
   {
    "id": "vid-11",
@@ -1442,20 +1486,21 @@
    "known_title": false,
    "zone": 2,
    "scale": [
-    19.2,
-    10.62
+    48.13,
+    26.62
    ],
    "position": [
-    464.7,
-    102.7,
-    192.7
+    787.2,
+    111.3,
+    -130.4
    ],
    "rotation": [
-    -0.003,
-    2.419,
-    0.003
+    -0.012,
+    -0.427,
+    -0.019
    ],
-   "frame": "none"
+   "frame": "none",
+   "_mult": 2.506699310208603
   },
   {
    "id": "vid-12",
@@ -1474,20 +1519,21 @@
    "known_title": false,
    "zone": 2,
    "scale": [
-    18.69,
-    10.34
+    27.1,
+    14.99
    ],
    "position": [
-    580.3,
-    124.8,
-    209.3
+    577.9,
+    118.8,
+    208.3
    ],
    "rotation": [
     0.039,
     -2.404,
     0.047
    ],
-   "frame": "minimal"
+   "frame": "minimal",
+   "_mult": 1.45
   },
   {
    "id": "vid-13",
@@ -1506,20 +1552,21 @@
    "known_title": false,
    "zone": 1,
    "scale": [
-    19.16,
-    10.6
+    32.57,
+    18.02
    ],
    "position": [
-    357.4,
-    64.5,
-    -384.6
+    270.2,
+    77.4,
+    -1.9
    ],
    "rotation": [
-    0.022,
-    -0.465,
-    0.016
+    0.034,
+    1.148,
+    -0.015
    ],
-   "frame": "minimal"
+   "frame": "minimal",
+   "_mult": 1.7
   },
   {
    "id": "vid-14",
@@ -1538,20 +1585,21 @@
    "known_title": false,
    "zone": 1,
    "scale": [
-    19.42,
-    10.74
+    13.98,
+    7.73
    ],
    "position": [
-    258.3,
-    73.3,
-    -356.8
+    110.7,
+    -143.8,
+    153.5
    ],
    "rotation": [
-    0.037,
-    0.609,
-    -0.015
+    0.028,
+    2.518,
+    -0.006
    ],
-   "frame": "none"
+   "frame": "none",
+   "_mult": 0.72
   },
   {
    "id": "vid-15",
@@ -1570,20 +1618,21 @@
    "known_title": false,
    "zone": 1,
    "scale": [
-    14.14,
-    7.82
+    24.04,
+    13.29
    ],
    "position": [
-    242.5,
-    79.4,
-    -270.5
+    86.6,
+    109.7,
+    -368.2
    ],
    "rotation": [
-    0.007,
-    2.368,
-    -0.049
+    -0.037,
+    1.512,
+    -0.015
    ],
-   "frame": "minimal"
+   "frame": "minimal",
+   "_mult": 1.7
   },
   {
    "id": "vid-16",
@@ -1602,20 +1651,21 @@
    "known_title": false,
    "zone": 1,
    "scale": [
-    16.31,
-    11
+    27.73,
+    18.7
    ],
    "position": [
-    351.2,
-    75.4,
-    -249.5
+    346.1,
+    82.6,
+    -254.6
    ],
    "rotation": [
     0.005,
     -2.465,
     -0.038
    ],
-   "frame": "minimal"
+   "frame": "minimal",
+   "_mult": 1.7
   },
   {
    "id": "vid-17",
@@ -1634,20 +1684,21 @@
    "known_title": false,
    "zone": 0,
    "scale": [
-    13.08,
-    7.24
+    26.81,
+    14.84
    ],
    "position": [
-    -30.2,
-    0.2,
-    -361.3
+    -87.4,
+    -17.5,
+    -451.7
    ],
    "rotation": [
-    0.018,
-    -1.111,
-    0.026
+    -0.04,
+    1.098,
+    -0.034
    ],
-   "frame": "none"
+   "frame": "none",
+   "_mult": 2.05
   },
   {
    "id": "vid-18",
@@ -1666,20 +1717,21 @@
    "known_title": false,
    "zone": 0,
    "scale": [
-    16.31,
-    11
+    44.84,
+    30.24
    ],
    "position": [
-    -148.4,
-    13.7,
-    -364.0
+    -645.4,
+    -107.1,
+    -512.0
    ],
    "rotation": [
-    0.024,
-    0.835,
-    -0.012
+    0.003,
+    1.148,
+    -0.026
    ],
-   "frame": "none"
+   "frame": "none",
+   "_mult": 2.7490315738609574
   },
   {
    "id": "vid-19",
@@ -1698,20 +1750,21 @@
    "known_title": false,
    "zone": 0,
    "scale": [
-    15.94,
-    10.75
+    11.48,
+    7.74
    ],
    "position": [
-    -156.5,
-    -0.5,
-    -278.2
+    -434.7,
+    -139.1,
+    -263.6
    ],
    "rotation": [
     0.027,
-    2.303,
-    -0.007
+    1.967,
+    0.004
    ],
-   "frame": "none"
+   "frame": "none",
+   "_mult": 0.72
   },
   {
    "id": "vid-20",
@@ -1730,20 +1783,21 @@
    "known_title": false,
    "zone": 0,
    "scale": [
-    14.62,
-    8.09
+    29.97,
+    16.58
    ],
    "position": [
-    -48.1,
-    -12.7,
-    -262.2
+    -43.0,
+    -11.8,
+    -259.4
    ],
    "rotation": [
     -0.024,
     -2.248,
     0.014
    ],
-   "frame": "minimal"
+   "frame": "minimal",
+   "_mult": 2.05
   }
  ],
  "rifts": [
@@ -1764,8 +1818,8 @@
     0.0
    ],
    "scale": [
-    46,
-    26
+    92,
+    52
    ]
   },
   {
@@ -1785,88 +1839,58 @@
     0.0
    ],
    "scale": [
-    46,
-    26
+    92,
+    52
    ]
   }
  ],
  "messages": [
   {
-   "text": "HELLO, TRAVELER.",
+   "text": "TRAVELER. THIS GALAXY IS NOT YOURS.",
    "position": [
     -85.0,
-    24,
+    30,
     -224.8
-   ],
-   "look_at": [
-    -102.0,
-    -4,
-    -313.8
    ]
   },
   {
-   "text": "YOU HAVE ENTERED ANOTHER WORLD.",
+   "text": "SIX STAR KEYS SLEEP IN SIX WORLDS.",
    "position": [
     152.2,
-    88,
+    96,
     -313.2
-   ],
-   "look_at": [
-    302.2,
-    60,
-    -312.9
    ]
   },
   {
-   "text": "LOOK CLOSER.",
+   "text": "OPEN THE PAINTINGS. SOME KEEP A KEY.",
    "position": [
     455.3,
-    152,
+    160,
     13.0
-   ],
-   "look_at": [
-    519.1,
-    124,
-    148.8
    ]
   },
   {
-   "text": "ART IS NEVER STILL.",
+   "text": "THE KEYS REMEMBER THE WAY BETWEEN GALAXIES.",
    "position": [
     227.7,
-    216,
+    224,
     513.7
-   ],
-   "look_at": [
-    134.1,
-    188,
-    630.9
    ]
   },
   {
-   "text": "YOU ARE NOT JUST OBSERVING.",
+   "text": "WHEN ALL SIX GLOW — THE TORN GALAXY OPENS.",
    "position": [
     -427.7,
-    280,
+    288,
     512.9
-   ],
-   "look_at": [
-    -574.5,
-    252,
-    482.1
    ]
   },
   {
-   "text": "KEEP EXPLORING.",
+   "text": "STEP THROUGH. ANOTHER UNIVERSE IS WAITING.",
    "position": [
-    -753.3,
-    344,
-    -175.6
-   ],
-   "look_at": [
-    -792.7,
-    316,
-    -320.3
+    -702.7,
+    340,
+    -132.3
    ]
   }
  ]

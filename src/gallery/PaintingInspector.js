@@ -32,6 +32,7 @@ export class PaintingInspector {
       title: document.getElementById('insp-title'),
       meta: document.getElementById('insp-meta'),
       desc: document.getElementById('insp-desc'),
+      img: document.getElementById('insp-img'),
       counter: document.getElementById('insp-counter'),
       close: document.getElementById('insp-close'),
       prev: document.getElementById('insp-prev'),
@@ -81,6 +82,16 @@ export class PaintingInspector {
     this.el.title.textContent = d.title;
     this.el.meta.textContent = `${d.medium || ''} · ${d.year || ''}`.toUpperCase();
     this.el.desc.textContent = d.description || '';
+    // hologram memories reveal their painting alongside the words
+    if (this.el.img) {
+      if (d.image) {
+        this.el.img.src = d.image;
+        this.el.img.style.display = 'block';
+      } else {
+        this.el.img.removeAttribute('src');
+        this.el.img.style.display = 'none';
+      }
+    }
     this.el.counter.textContent = `${this.manager.indexOf(item) + 1} / ${this.manager.all.length}`;
     this.el.root.classList.remove('hidden');
 

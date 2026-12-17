@@ -20,7 +20,7 @@ void main() {
   vSeed = iSeed;
   float dcam = distance(instanceTranslation, uCamPos);
   // fade clouds out before the camera can touch their hard quad edges
-  vNear = smoothstep(26.0, 190.0, dcam);
+  vNear = smoothstep(48.0, 380.0, dcam);
   vec4 center = vec4(instanceTranslation, 1.0);
   vec4 mv = modelViewMatrix * center;
   mv.x += position.x * iSize;   // camera-facing quad of fixed world size
@@ -74,16 +74,16 @@ export class Nebula {
       nebA: z.palette.nebA,
       nebB: z.palette.nebB,
     }));
-    // clusters around every zone
+    // clusters around every zone — twice the size, twice the drama
     for (const z of Z) {
-      const n = 16;
+      const n = 20;
       for (let i = 0; i < n; i++) {
         const a = Math.random() * Math.PI * 2;
-        const r = 90 + Math.random() * 380;
+        const r = 110 + Math.random() * 560;
         instances.push({
-          p: [z.center.x + Math.cos(a) * r, z.center.y + (Math.random() - 0.5) * 220, z.center.z + Math.sin(a) * r],
+          p: [z.center.x + Math.cos(a) * r, z.center.y + (Math.random() - 0.5) * 420, z.center.z + Math.sin(a) * r],
           colorA: z.nebA, colorB: z.nebB,
-          size: 180 + Math.random() * 340,
+          size: 360 + Math.random() * 680,
           seed: Math.random(),
         });
       }
@@ -91,12 +91,12 @@ export class Nebula {
     // scattered along the journey path
     for (let i = 0; i < pathPoints.length; i++) {
       const p = pathPoints[i];
-      for (let k = 0; k < 2; k++) {
+      for (let k = 0; k < 4; k++) {
         instances.push({
-          p: [p[0] + (Math.random() - 0.5) * 640, p[1] + (Math.random() - 0.5) * 320, p[2] + (Math.random() - 0.5) * 640],
+          p: [p[0] + (Math.random() - 0.5) * 900, p[1] + (Math.random() - 0.5) * 460, p[2] + (Math.random() - 0.5) * 900],
           colorA: Z[i % Z.length].nebA,
           colorB: Z[i % Z.length].nebB,
-          size: 150 + Math.random() * 260,
+          size: 300 + Math.random() * 520,
           seed: Math.random(),
         });
       }
@@ -127,7 +127,7 @@ export class Nebula {
     geo.setAttribute('iSize', new THREE.InstancedBufferAttribute(sizes, 1));
     geo.setAttribute('instanceTranslation', new THREE.InstancedBufferAttribute(offs, 3));
 
-    this.uniforms = { uTime: { value: 0 }, uBoost: { value: 0.62 }, uCamPos: { value: new THREE.Vector3() } };
+    this.uniforms = { uTime: { value: 0 }, uBoost: { value: 0.7 }, uCamPos: { value: new THREE.Vector3() } };
     const mat = new THREE.ShaderMaterial({
       uniforms: this.uniforms,
       vertexShader: VERT,
