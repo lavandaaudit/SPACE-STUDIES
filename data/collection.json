@@ -1,0 +1,1873 @@
+{
+ "title": "IBONARIUM ART GALLERY — Collection",
+ "zones": [
+  {
+   "id": "amber",
+   "name": "AMBER UNIVERSE",
+   "sub": "Solar Colonnade",
+   "palette": {
+    "fog": "#1a0e05",
+    "nebA": "#c97a1e",
+    "nebB": "#7a2e0a",
+    "star": "#ffe3b0",
+    "light": "#ffb35c",
+    "accent": "#f0a24a",
+    "ambient": "#46220c"
+   },
+   "index": 0,
+   "center": [
+    -102.0,
+    -10,
+    -313.8
+   ],
+   "radius": 235,
+   "artwork_ids": [
+    "img-06",
+    "vid-20",
+    "img-07",
+    "vid-19",
+    "img-22",
+    "vid-18",
+    "img-19",
+    "vid-17"
+   ]
+  },
+  {
+   "id": "magenta",
+   "name": "MAGENTA VOID",
+   "sub": "Violet Nebulae",
+   "palette": {
+    "fog": "#160517",
+    "nebA": "#a83bb5",
+    "nebB": "#5c1e8a",
+    "star": "#ffd9f2",
+    "light": "#e879ff",
+    "accent": "#d26df0",
+    "ambient": "#2a0c33"
+   },
+   "index": 1,
+   "center": [
+    302.2,
+    54,
+    -312.9
+   ],
+   "radius": 235,
+   "artwork_ids": [
+    "img-10",
+    "vid-16",
+    "img-01",
+    "vid-15",
+    "img-03",
+    "vid-14",
+    "img-14",
+    "vid-13"
+   ]
+  },
+  {
+   "id": "emerald",
+   "name": "EMERALD SPACE",
+   "sub": "Crystal Fields",
+   "palette": {
+    "fog": "#04140e",
+    "nebA": "#1fae7a",
+    "nebB": "#0a5c52",
+    "star": "#d2ffe8",
+    "light": "#5ce8b0",
+    "accent": "#3fd9a3",
+    "ambient": "#0a2e22"
+   },
+   "index": 2,
+   "center": [
+    519.1,
+    118,
+    148.8
+   ],
+   "radius": 235,
+   "artwork_ids": [
+    "img-09",
+    "vid-12",
+    "img-04",
+    "vid-11",
+    "img-16",
+    "vid-10",
+    "img-13",
+    "vid-09"
+   ]
+  },
+  {
+   "id": "ice",
+   "name": "ICE GALAXY",
+   "sub": "Silver Moons",
+   "palette": {
+    "fog": "#0a1220",
+    "nebA": "#7fb2e8",
+    "nebB": "#3a5a9a",
+    "star": "#eaf4ff",
+    "light": "#bcd8ff",
+    "accent": "#9fc6ff",
+    "ambient": "#12233c"
+   },
+   "index": 3,
+   "center": [
+    134.1,
+    182,
+    630.9
+   ],
+   "radius": 235,
+   "artwork_ids": [
+    "img-12",
+    "vid-08",
+    "img-26",
+    "vid-07",
+    "img-08",
+    "vid-06",
+    "img-21",
+    "vid-05"
+   ]
+  },
+  {
+   "id": "crimson",
+   "name": "CRIMSON WORLD",
+   "sub": "The Broken Keep",
+   "palette": {
+    "fog": "#160404",
+    "nebA": "#b52020",
+    "nebB": "#5c0a14",
+    "star": "#ffc9b8",
+    "light": "#ff5c4a",
+    "accent": "#e8392e",
+    "ambient": "#3a0c0a"
+   },
+   "index": 4,
+   "center": [
+    -574.5,
+    246,
+    482.1
+   ],
+   "radius": 235,
+   "artwork_ids": [
+    "img-17",
+    "vid-04",
+    "img-24",
+    "vid-03",
+    "img-23",
+    "vid-02",
+    "img-05",
+    "vid-01"
+   ]
+  },
+  {
+   "id": "white",
+   "name": "WHITE DIMENSION",
+   "sub": "Pearl Sanctuary",
+   "palette": {
+    "fog": "#101318",
+    "nebA": "#cfd8e6",
+    "nebB": "#8fa4c2",
+    "star": "#ffffff",
+    "light": "#f4f7ff",
+    "accent": "#e6ecf5",
+    "ambient": "#2a3140"
+   },
+   "index": 5,
+   "center": [
+    -792.7,
+    310,
+    -320.3
+   ],
+   "radius": 235,
+   "artwork_ids": [
+    "img-02",
+    "img-18",
+    "img-25",
+    "img-27",
+    "img-15",
+    "img-20",
+    "img-28",
+    "img-11"
+   ]
+  }
+ ],
+ "sun": {
+  "direction": [
+   0.32,
+   0.16,
+   -0.93
+  ],
+  "distance": 5600
+ },
+ "spawn": {
+  "position": [
+   -68.0,
+   20,
+   -135.8
+  ],
+  "look_at": [
+   -102.0,
+   -10,
+   -313.8
+  ]
+ },
+ "artworks": [
+  {
+   "id": "img-01",
+   "type": "image",
+   "filename": "assets/paintings/painting01.jpg",
+   "src_file": "13.jpg",
+   "title": "Untitled Study I",
+   "year": "n.d.",
+   "medium": "Oil on canvas",
+   "description": "Original oil painting. Title and description await archival research.",
+   "px": [
+    765,
+    782
+   ],
+   "ratio": 0.9783,
+   "known_title": false,
+   "zone": 1,
+   "scale": [
+    15.98,
+    16.33
+   ],
+   "position": [
+    301.2,
+    35.1,
+    -233.6
+   ],
+   "rotation": [
+    0.037,
+    -3.114,
+    -0.033
+   ],
+   "frame": "ornate"
+  },
+  {
+   "id": "img-02",
+   "type": "image",
+   "filename": "assets/paintings/painting02.jpg",
+   "src_file": "photo_2023-02-19_18-18-27.jpg",
+   "title": "Untitled Study II",
+   "year": "n.d.",
+   "medium": "Oil on canvas",
+   "description": "Original oil painting. Title and description await archival research.",
+   "px": [
+    1280,
+    720
+   ],
+   "ratio": 1.7778,
+   "known_title": false,
+   "zone": 5,
+   "scale": [
+    14.17,
+    7.97
+   ],
+   "position": [
+    -719.3,
+    326.8,
+    -321.7
+   ],
+   "rotation": [
+    -0.031,
+    -1.48,
+    -0.007
+   ],
+   "frame": "ornate"
+  },
+  {
+   "id": "img-03",
+   "type": "image",
+   "filename": "assets/paintings/painting03.jpg",
+   "src_file": "photo_2023-02-19_18-18-28.jpg",
+   "title": "Untitled Study III",
+   "year": "n.d.",
+   "medium": "Oil on canvas",
+   "description": "Original oil painting. Title and description await archival research.",
+   "px": [
+    607,
+    854
+   ],
+   "ratio": 0.7108,
+   "known_title": false,
+   "zone": 1,
+   "scale": [
+    5.76,
+    8.1
+   ],
+   "position": [
+    237.3,
+    72.6,
+    -327.3
+   ],
+   "rotation": [
+    -0.054,
+    1.401,
+    0.043
+   ],
+   "frame": "ornate"
+  },
+  {
+   "id": "img-04",
+   "type": "image",
+   "filename": "assets/paintings/painting04.jpg",
+   "src_file": "photo_2023-02-19_18-30-16.jpg",
+   "title": "Untitled Study IV",
+   "year": "n.d.",
+   "medium": "Oil on canvas",
+   "description": "Original oil painting. Title and description await archival research.",
+   "px": [
+    1280,
+    720
+   ],
+   "ratio": 1.7778,
+   "known_title": false,
+   "zone": 2,
+   "scale": [
+    20.25,
+    11.39
+   ],
+   "position": [
+    515.4,
+    135.0,
+    230.0
+   ],
+   "rotation": [
+    0.046,
+    3.005,
+    0.016
+   ],
+   "frame": "minimal"
+  },
+  {
+   "id": "img-05",
+   "type": "image",
+   "filename": "assets/paintings/painting05.jpg",
+   "src_file": "photo_2023-02-19_18-30-19.jpg",
+   "title": "Untitled Study V",
+   "year": "n.d.",
+   "medium": "Oil on canvas",
+   "description": "Original oil painting. Title and description await archival research.",
+   "px": [
+    1280,
+    720
+   ],
+   "ratio": 1.7778,
+   "known_title": false,
+   "zone": 4,
+   "scale": [
+    12.62,
+    7.1
+   ],
+   "position": [
+    -564.1,
+    220.8,
+    411.4
+   ],
+   "rotation": [
+    -0.026,
+    -0.077,
+    0.005
+   ],
+   "frame": "minimal"
+  },
+  {
+   "id": "img-06",
+   "type": "image",
+   "filename": "assets/paintings/painting06.jpg",
+   "src_file": "photo_2023-09-01_13-17-22 (2).jpg",
+   "title": "Untitled Study VI",
+   "year": "n.d.",
+   "medium": "Oil on canvas",
+   "description": "Original oil painting. Title and description await archival research.",
+   "px": [
+    869,
+    1280
+   ],
+   "ratio": 0.6789,
+   "known_title": false,
+   "zone": 0,
+   "scale": [
+    4.56,
+    6.71
+   ],
+   "position": [
+    -11.9,
+    -2.9,
+    -311.9
+   ],
+   "rotation": [
+    0.027,
+    -1.507,
+    0.043
+   ],
+   "frame": "none"
+  },
+  {
+   "id": "img-07",
+   "type": "image",
+   "filename": "assets/paintings/painting07.jpg",
+   "src_file": "photo_2023-09-01_13-17-22.jpg",
+   "title": "Untitled Study VII",
+   "year": "n.d.",
+   "medium": "Oil on canvas",
+   "description": "Original oil painting. Title and description await archival research.",
+   "px": [
+    869,
+    1280
+   ],
+   "ratio": 0.6789,
+   "known_title": false,
+   "zone": 0,
+   "scale": [
+    5.5,
+    8.1
+   ],
+   "position": [
+    -115.5,
+    7.1,
+    -250.1
+   ],
+   "rotation": [
+    0.039,
+    3.026,
+    0.041
+   ],
+   "frame": "minimal"
+  },
+  {
+   "id": "img-08",
+   "type": "image",
+   "filename": "assets/paintings/painting08.jpg",
+   "src_file": "photo_2024-01-21_00-36-40.jpg",
+   "title": "Untitled Study VIII",
+   "year": "n.d.",
+   "medium": "Oil on canvas",
+   "description": "Original oil painting. Title and description await archival research.",
+   "px": [
+    357,
+    581
+   ],
+   "ratio": 0.6145,
+   "known_title": false,
+   "zone": 3,
+   "scale": [
+    4.13,
+    6.72
+   ],
+   "position": [
+    67.7,
+    176.2,
+    619.7
+   ],
+   "rotation": [
+    0.027,
+    1.367,
+    -0.042
+   ],
+   "frame": "ornate"
+  },
+  {
+   "id": "img-09",
+   "type": "image",
+   "filename": "assets/paintings/painting09.jpg",
+   "src_file": "photo_2024-02-05_11-37-35.jpg",
+   "title": "Untitled Study IX",
+   "year": "n.d.",
+   "medium": "Oil on canvas",
+   "description": "Original oil painting. Title and description await archival research.",
+   "px": [
+    572,
+    862
+   ],
+   "ratio": 0.6636,
+   "known_title": false,
+   "zone": 2,
+   "scale": [
+    4.97,
+    7.49
+   ],
+   "position": [
+    611.8,
+    97.1,
+    152.4
+   ],
+   "rotation": [
+    -0.031,
+    -1.627,
+    -0.005
+   ],
+   "frame": "minimal"
+  },
+  {
+   "id": "img-10",
+   "type": "image",
+   "filename": "assets/paintings/painting10.jpg",
+   "src_file": "photo_2024-02-07_10-12-58.jpg",
+   "title": "Untitled Study X",
+   "year": "n.d.",
+   "medium": "Oil on canvas",
+   "description": "Original oil painting. Title and description await archival research.",
+   "px": [
+    798,
+    1280
+   ],
+   "ratio": 0.6234,
+   "known_title": false,
+   "zone": 1,
+   "scale": [
+    9.65,
+    15.47
+   ],
+   "position": [
+    384.9,
+    51.9,
+    -324.8
+   ],
+   "rotation": [
+    0.002,
+    -1.272,
+    0.016
+   ],
+   "frame": "minimal"
+  },
+  {
+   "id": "img-11",
+   "type": "image",
+   "filename": "assets/paintings/painting11.jpg",
+   "src_file": "photo_2024-02-07_19-01-04.jpg",
+   "title": "Untitled Study XI",
+   "year": "n.d.",
+   "medium": "Oil on canvas",
+   "description": "Original oil painting. Title and description await archival research.",
+   "px": [
+    538,
+    832
+   ],
+   "ratio": 0.6466,
+   "known_title": false,
+   "zone": 5,
+   "scale": [
+    6.42,
+    9.94
+   ],
+   "position": [
+    -754.4,
+    295.4,
+    -372.1
+   ],
+   "rotation": [
+    0.015,
+    -0.545,
+    0.045
+   ],
+   "frame": "ornate"
+  },
+  {
+   "id": "img-12",
+   "type": "image",
+   "filename": "assets/paintings/painting12.jpg",
+   "src_file": "photo_2024-02-08_10-52-26.jpg",
+   "title": "Untitled Study XII",
+   "year": "n.d.",
+   "medium": "Oil on canvas",
+   "description": "Original oil painting. Title and description await archival research.",
+   "px": [
+    1000,
+    1280
+   ],
+   "ratio": 0.7812,
+   "known_title": false,
+   "zone": 3,
+   "scale": [
+    9.83,
+    12.58
+   ],
+   "position": [
+    223.4,
+    162.7,
+    637.8
+   ],
+   "rotation": [
+    0.002,
+    -1.541,
+    0.026
+   ],
+   "frame": "minimal"
+  },
+  {
+   "id": "img-13",
+   "type": "image",
+   "filename": "assets/paintings/painting13.jpg",
+   "src_file": "photo_2026-05-06_22-15-00.jpg",
+   "title": "Untitled Study XIII",
+   "year": "n.d.",
+   "medium": "Oil on canvas",
+   "description": "Original oil painting. Title and description await archival research.",
+   "px": [
+    1001,
+    1280
+   ],
+   "ratio": 0.782,
+   "known_title": false,
+   "zone": 2,
+   "scale": [
+    12.48,
+    15.96
+   ],
+   "position": [
+    536.9,
+    104.8,
+    66.2
+   ],
+   "rotation": [
+    0.021,
+    -0.394,
+    -0.022
+   ],
+   "frame": "ornate"
+  },
+  {
+   "id": "img-14",
+   "type": "image",
+   "filename": "assets/paintings/painting14.jpg",
+   "src_file": "photo_2026-05-06_22-15-10.jpg",
+   "title": "Untitled Study XIV",
+   "year": "n.d.",
+   "medium": "Oil on canvas",
+   "description": "Original oil painting. Title and description await archival research.",
+   "px": [
+    910,
+    1280
+   ],
+   "ratio": 0.7109,
+   "known_title": false,
+   "zone": 1,
+   "scale": [
+    8.95,
+    12.59
+   ],
+   "position": [
+    293.1,
+    45.2,
+    -397.3
+   ],
+   "rotation": [
+    -0.007,
+    -0.053,
+    0.037
+   ],
+   "frame": "minimal"
+  },
+  {
+   "id": "img-15",
+   "type": "image",
+   "filename": "assets/paintings/painting15.jpg",
+   "src_file": "photo_2026-05-06_22-15-19.jpg",
+   "title": "Untitled Study XV",
+   "year": "n.d.",
+   "medium": "Oil on canvas",
+   "description": "Original oil painting. Title and description await archival research.",
+   "px": [
+    846,
+    1280
+   ],
+   "ratio": 0.6609,
+   "known_title": false,
+   "zone": 5,
+   "scale": [
+    8.35,
+    12.63
+   ],
+   "position": [
+    -876.1,
+    310.3,
+    -301.7
+   ],
+   "rotation": [
+    0.008,
+    1.927,
+    -0.018
+   ],
+   "frame": "ornate"
+  },
+  {
+   "id": "img-16",
+   "type": "image",
+   "filename": "assets/paintings/painting16.jpg",
+   "src_file": "photo_2026-05-06_22-15-30.jpg",
+   "title": "Untitled Study XVI",
+   "year": "n.d.",
+   "medium": "Oil on canvas",
+   "description": "Original oil painting. Title and description await archival research.",
+   "px": [
+    930,
+    1280
+   ],
+   "ratio": 0.7266,
+   "known_title": false,
+   "zone": 2,
+   "scale": [
+    8.7,
+    11.98
+   ],
+   "position": [
+    447.2,
+    110.3,
+    153.2
+   ],
+   "rotation": [
+    -0.048,
+    1.688,
+    0.037
+   ],
+   "frame": "ornate"
+  },
+  {
+   "id": "img-17",
+   "type": "image",
+   "filename": "assets/paintings/painting17.jpg",
+   "src_file": "photo_2026-05-06_22-15-41.jpg",
+   "title": "Untitled Study XVII",
+   "year": "n.d.",
+   "medium": "Oil on canvas",
+   "description": "Original oil painting. Title and description await archival research.",
+   "px": [
+    916,
+    1280
+   ],
+   "ratio": 0.7156,
+   "known_title": false,
+   "zone": 4,
+   "scale": [
+    9.13,
+    12.76
+   ],
+   "position": [
+    -487.6,
+    223.7,
+    490.8
+   ],
+   "rotation": [
+    0.035,
+    -1.784,
+    0.007
+   ],
+   "frame": "ornate"
+  },
+  {
+   "id": "img-18",
+   "type": "image",
+   "filename": "assets/paintings/painting18.jpg",
+   "src_file": "вавілон.jpg",
+   "title": "Babylon",
+   "year": "n.d.",
+   "medium": "Oil on canvas",
+   "description": "A monumental vision of an ancient city rising through the clouds.",
+   "px": [
+    741,
+    724
+   ],
+   "ratio": 1.0235,
+   "known_title": true,
+   "zone": 5,
+   "scale": [
+    11.64,
+    11.37
+   ],
+   "position": [
+    -723.4,
+    318.2,
+    -272.1
+   ],
+   "rotation": [
+    0.009,
+    -2.29,
+    0.041
+   ],
+   "frame": "minimal"
+  },
+  {
+   "id": "img-19",
+   "type": "image",
+   "filename": "assets/paintings/painting19.jpg",
+   "src_file": "весна.jpg",
+   "title": "Spring",
+   "year": "n.d.",
+   "medium": "Oil on canvas",
+   "description": "The awakening of fields under a young, restless sky.",
+   "px": [
+    1139,
+    733
+   ],
+   "ratio": 1.5539,
+   "known_title": true,
+   "zone": 0,
+   "scale": [
+    23.56,
+    15.16
+   ],
+   "position": [
+    -94.9,
+    -1.7,
+    -407.3
+   ],
+   "rotation": [
+    -0.048,
+    -0.164,
+    0.039
+   ],
+   "frame": "minimal"
+  },
+  {
+   "id": "img-20",
+   "type": "image",
+   "filename": "assets/paintings/painting20.jpg",
+   "src_file": "динаміка.jpg",
+   "title": "Dynamics",
+   "year": "n.d.",
+   "medium": "Oil on canvas",
+   "description": "Movement frozen in oil — wind, motion and rhythm.",
+   "px": [
+    587,
+    321
+   ],
+   "ratio": 1.8287,
+   "known_title": true,
+   "zone": 5,
+   "scale": [
+    21.21,
+    11.6
+   ],
+   "position": [
+    -841.6,
+    324.0,
+    -379.4
+   ],
+   "rotation": [
+    -0.01,
+    0.446,
+    0.033
+   ],
+   "frame": "minimal"
+  },
+  {
+   "id": "img-21",
+   "type": "image",
+   "filename": "assets/paintings/painting21.jpg",
+   "src_file": "дядя_сірожа.jpg",
+   "title": "Dyadya Sirozha",
+   "year": "n.d.",
+   "medium": "Oil on canvas",
+   "description": "A portrait of Uncle Sirozha, a folk character with a wise, weathered gaze.",
+   "px": [
+    543,
+    725
+   ],
+   "ratio": 0.749,
+   "known_title": true,
+   "zone": 3,
+   "scale": [
+    9.29,
+    12.4
+   ],
+   "position": [
+    118.3,
+    196.9,
+    540.5
+   ],
+   "rotation": [
+    -0.022,
+    0.149,
+    0.045
+   ],
+   "frame": "ornate"
+  },
+  {
+   "id": "img-22",
+   "type": "image",
+   "filename": "assets/paintings/painting22.jpg",
+   "src_file": "космос1.jpg",
+   "title": "Cosmos I",
+   "year": "n.d.",
+   "medium": "Oil on canvas",
+   "description": "A cosmic oil painting from the Cosmos series — worlds within worlds.",
+   "px": [
+    960,
+    944
+   ],
+   "ratio": 1.0169,
+   "known_title": true,
+   "zone": 0,
+   "scale": [
+    17.02,
+    16.74
+   ],
+   "position": [
+    -168.8,
+    -11.3,
+    -327.2
+   ],
+   "rotation": [
+    0.017,
+    1.275,
+    -0.041
+   ],
+   "frame": "minimal"
+  },
+  {
+   "id": "img-23",
+   "type": "image",
+   "filename": "assets/paintings/painting23.jpg",
+   "src_file": "космос2.jpg",
+   "title": "Cosmos II",
+   "year": "n.d.",
+   "medium": "Oil on canvas",
+   "description": "A cosmic oil painting from the Cosmos series — worlds within worlds.",
+   "px": [
+    960,
+    944
+   ],
+   "ratio": 1.0169,
+   "known_title": true,
+   "zone": 4,
+   "scale": [
+    7.67,
+    7.54
+   ],
+   "position": [
+    -659.6,
+    228.3,
+    480.9
+   ],
+   "rotation": [
+    0.001,
+    1.516,
+    -0.019
+   ],
+   "frame": "minimal"
+  },
+  {
+   "id": "img-24",
+   "type": "image",
+   "filename": "assets/paintings/painting24.jpg",
+   "src_file": "космос3.jpg",
+   "title": "Cosmos III",
+   "year": "n.d.",
+   "medium": "Oil on canvas",
+   "description": "A cosmic oil painting from the Cosmos series — worlds within worlds.",
+   "px": [
+    960,
+    944
+   ],
+   "ratio": 1.0169,
+   "known_title": true,
+   "zone": 4,
+   "scale": [
+    17.93,
+    17.63
+   ],
+   "position": [
+    -558.9,
+    231.9,
+    552.5
+   ],
+   "rotation": [
+    0.015,
+    -2.585,
+    0.01
+   ],
+   "frame": "ornate"
+  },
+  {
+   "id": "img-25",
+   "type": "image",
+   "filename": "assets/paintings/painting25.jpg",
+   "src_file": "космос4.jpg",
+   "title": "Cosmos IV",
+   "year": "n.d.",
+   "medium": "Oil on canvas",
+   "description": "A cosmic oil painting from the Cosmos series — worlds within worlds.",
+   "px": [
+    960,
+    944
+   ],
+   "ratio": 1.0169,
+   "known_title": true,
+   "zone": 5,
+   "scale": [
+    12.88,
+    12.66
+   ],
+   "position": [
+    -807.9,
+    317.4,
+    -226.2
+   ],
+   "rotation": [
+    -0.014,
+    2.84,
+    0.027
+   ],
+   "frame": "ornate"
+  },
+  {
+   "id": "img-26",
+   "type": "image",
+   "filename": "assets/paintings/painting26.jpg",
+   "src_file": "космос5.jpg",
+   "title": "Cosmos V",
+   "year": "n.d.",
+   "medium": "Oil on canvas",
+   "description": "A cosmic oil painting from the Cosmos series — worlds within worlds.",
+   "px": [
+    960,
+    944
+   ],
+   "ratio": 1.0169,
+   "known_title": true,
+   "zone": 3,
+   "scale": [
+    12.77,
+    12.56
+   ],
+   "position": [
+    141.6,
+    182.7,
+    707.1
+   ],
+   "rotation": [
+    0.02,
+    3.033,
+    -0.034
+   ],
+   "frame": "minimal"
+  },
+  {
+   "id": "img-27",
+   "type": "image",
+   "filename": "assets/paintings/painting27.jpg",
+   "src_file": "наполеон.jpg",
+   "title": "Napoleon",
+   "year": "n.d.",
+   "medium": "Oil on canvas",
+   "description": "A historical composition echoing the empire of ambition.",
+   "px": [
+    741,
+    727
+   ],
+   "ratio": 1.0193,
+   "known_title": true,
+   "zone": 5,
+   "scale": [
+    9.9,
+    9.71
+   ],
+   "position": [
+    -852.4,
+    334.6,
+    -252.6
+   ],
+   "rotation": [
+    0.001,
+    2.27,
+    0.039
+   ],
+   "frame": "ornate"
+  },
+  {
+   "id": "img-28",
+   "type": "image",
+   "filename": "assets/paintings/painting28.jpg",
+   "src_file": "погляд.jpg",
+   "title": "The Gaze",
+   "year": "n.d.",
+   "medium": "Oil on canvas",
+   "description": "Eyes that follow you through the void.",
+   "px": [
+    678,
+    307
+   ],
+   "ratio": 2.2085,
+   "known_title": true,
+   "zone": 5,
+   "scale": [
+    36.28,
+    16.43
+   ],
+   "position": [
+    -798.8,
+    316.5,
+    -414.7
+   ],
+   "rotation": [
+    0.014,
+    0.256,
+    0.017
+   ],
+   "frame": "none"
+  },
+  {
+   "id": "vid-01",
+   "type": "video",
+   "filename": "assets/paintings/motion01.mp4",
+   "src_file": "0001-0160.mp4",
+   "title": "Living Canvas I",
+   "year": "n.d.",
+   "medium": "Video painting, endless loop",
+   "description": "A moving image — a painting that breathes. It never repeats the same moment twice, even in a loop.",
+   "px": [
+    1280,
+    720
+   ],
+   "ratio": 1.7777777777777777,
+   "known_title": false,
+   "zone": 4,
+   "scale": [
+    19.56,
+    11
+   ],
+   "position": [
+    -511.8,
+    244.5,
+    417.0
+   ],
+   "rotation": [
+    0.022,
+    -0.64,
+    -0.013
+   ],
+   "frame": "minimal"
+  },
+  {
+   "id": "vid-02",
+   "type": "video",
+   "filename": "assets/paintings/motion02.mp4",
+   "src_file": "1.mp4",
+   "title": "Living Canvas II",
+   "year": "n.d.",
+   "medium": "Video painting, endless loop",
+   "description": "A moving image — a painting that breathes. It never repeats the same moment twice, even in a loop.",
+   "px": [
+    688,
+    464
+   ],
+   "ratio": 1.4827586206896552,
+   "known_title": false,
+   "zone": 4,
+   "scale": [
+    16.31,
+    11
+   ],
+   "position": [
+    -618.5,
+    258.9,
+    428.6
+   ],
+   "rotation": [
+    0.027,
+    0.441,
+    0.015
+   ],
+   "frame": "minimal"
+  },
+  {
+   "id": "vid-03",
+   "type": "video",
+   "filename": "assets/paintings/motion03.mp4",
+   "src_file": "10.mp4",
+   "title": "Living Canvas III",
+   "year": "n.d.",
+   "medium": "Video painting, endless loop",
+   "description": "A moving image — a painting that breathes. It never repeats the same moment twice, even in a loop.",
+   "px": [
+    752,
+    416
+   ],
+   "ratio": 1.8076923076923077,
+   "known_title": false,
+   "zone": 4,
+   "scale": [
+    14.0,
+    7.74
+   ],
+   "position": [
+    -641.7,
+    266.6,
+    529.7
+   ],
+   "rotation": [
+    -0.025,
+    2.405,
+    -0.021
+   ],
+   "frame": "none"
+  },
+  {
+   "id": "vid-04",
+   "type": "video",
+   "filename": "assets/paintings/motion04.mp4",
+   "src_file": "11.mp4",
+   "title": "Living Canvas IV",
+   "year": "n.d.",
+   "medium": "Video painting, endless loop",
+   "description": "A moving image — a painting that breathes. It never repeats the same moment twice, even in a loop.",
+   "px": [
+    1280,
+    720
+   ],
+   "ratio": 1.7777777777777777,
+   "known_title": false,
+   "zone": 4,
+   "scale": [
+    17.1,
+    9.62
+   ],
+   "position": [
+    -520.0,
+    221.5,
+    559.8
+   ],
+   "rotation": [
+    -0.054,
+    -2.365,
+    0.032
+   ],
+   "frame": "minimal"
+  },
+  {
+   "id": "vid-05",
+   "type": "video",
+   "filename": "assets/paintings/motion05.mp4",
+   "src_file": "13.mp4",
+   "title": "Living Canvas V",
+   "year": "n.d.",
+   "medium": "Video painting, endless loop",
+   "description": "A moving image — a painting that breathes. It never repeats the same moment twice, even in a loop.",
+   "px": [
+    688,
+    464
+   ],
+   "ratio": 1.4827586206896552,
+   "known_title": false,
+   "zone": 3,
+   "scale": [
+    16.31,
+    11
+   ],
+   "position": [
+    196.3,
+    195.5,
+    568.8
+   ],
+   "rotation": [
+    0.018,
+    -0.729,
+    -0.03
+   ],
+   "frame": "none"
+  },
+  {
+   "id": "vid-06",
+   "type": "video",
+   "filename": "assets/paintings/motion06.mp4",
+   "src_file": "23.mp4",
+   "title": "Living Canvas VI",
+   "year": "n.d.",
+   "medium": "Video painting, endless loop",
+   "description": "A moving image — a painting that breathes. It never repeats the same moment twice, even in a loop.",
+   "px": [
+    752,
+    416
+   ],
+   "ratio": 1.8076923076923077,
+   "known_title": false,
+   "zone": 3,
+   "scale": [
+    11.83,
+    6.55
+   ],
+   "position": [
+    55.1,
+    172.9,
+    580.5
+   ],
+   "rotation": [
+    -0.02,
+    1.208,
+    -0.015
+   ],
+   "frame": "minimal"
+  },
+  {
+   "id": "vid-07",
+   "type": "video",
+   "filename": "assets/paintings/motion07.mp4",
+   "src_file": "24.mp4",
+   "title": "Living Canvas VII",
+   "year": "n.d.",
+   "medium": "Video painting, endless loop",
+   "description": "A moving image — a painting that breathes. It never repeats the same moment twice, even in a loop.",
+   "px": [
+    752,
+    416
+   ],
+   "ratio": 1.8076923076923077,
+   "known_title": false,
+   "zone": 3,
+   "scale": [
+    12.16,
+    6.73
+   ],
+   "position": [
+    65.0,
+    179.4,
+    680.3
+   ],
+   "rotation": [
+    0.014,
+    2.196,
+    -0.006
+   ],
+   "frame": "none"
+  },
+  {
+   "id": "vid-08",
+   "type": "video",
+   "filename": "assets/paintings/motion08.mp4",
+   "src_file": "2s.mp4",
+   "title": "Living Canvas VIII",
+   "year": "n.d.",
+   "medium": "Video painting, endless loop",
+   "description": "A moving image — a painting that breathes. It never repeats the same moment twice, even in a loop.",
+   "px": [
+    1280,
+    720
+   ],
+   "ratio": 1.7777777777777777,
+   "known_title": false,
+   "zone": 3,
+   "scale": [
+    18.21,
+    10.24
+   ],
+   "position": [
+    190.3,
+    200.5,
+    707.5
+   ],
+   "rotation": [
+    0.019,
+    -2.507,
+    0.043
+   ],
+   "frame": "minimal"
+  },
+  {
+   "id": "vid-09",
+   "type": "video",
+   "filename": "assets/paintings/motion09.mp4",
+   "src_file": "3.mp4",
+   "title": "Living Canvas IX",
+   "year": "n.d.",
+   "medium": "Video painting, endless loop",
+   "description": "A moving image — a painting that breathes. It never repeats the same moment twice, even in a loop.",
+   "px": [
+    688,
+    464
+   ],
+   "ratio": 1.4827586206896552,
+   "known_title": false,
+   "zone": 2,
+   "scale": [
+    11.28,
+    7.61
+   ],
+   "position": [
+    570.4,
+    120.9,
+    85.2
+   ],
+   "rotation": [
+    0.007,
+    -0.874,
+    0.027
+   ],
+   "frame": "minimal"
+  },
+  {
+   "id": "vid-10",
+   "type": "video",
+   "filename": "assets/paintings/motion10.mp4",
+   "src_file": "33.mp4",
+   "title": "Living Canvas X",
+   "year": "n.d.",
+   "medium": "Video painting, endless loop",
+   "description": "A moving image — a painting that breathes. It never repeats the same moment twice, even in a loop.",
+   "px": [
+    752,
+    416
+   ],
+   "ratio": 1.8076923076923077,
+   "known_title": false,
+   "zone": 2,
+   "scale": [
+    18.01,
+    9.96
+   ],
+   "position": [
+    480.4,
+    121.8,
+    97.0
+   ],
+   "rotation": [
+    0.026,
+    0.431,
+    -0.003
+   ],
+   "frame": "minimal"
+  },
+  {
+   "id": "vid-11",
+   "type": "video",
+   "filename": "assets/paintings/motion11.mp4",
+   "src_file": "333.mp4",
+   "title": "Living Canvas XI",
+   "year": "n.d.",
+   "medium": "Video painting, endless loop",
+   "description": "A moving image — a painting that breathes. It never repeats the same moment twice, even in a loop.",
+   "px": [
+    752,
+    416
+   ],
+   "ratio": 1.8076923076923077,
+   "known_title": false,
+   "zone": 2,
+   "scale": [
+    19.2,
+    10.62
+   ],
+   "position": [
+    464.7,
+    102.7,
+    192.7
+   ],
+   "rotation": [
+    -0.003,
+    2.419,
+    0.003
+   ],
+   "frame": "none"
+  },
+  {
+   "id": "vid-12",
+   "type": "video",
+   "filename": "assets/paintings/motion12.mp4",
+   "src_file": "34.mp4",
+   "title": "Living Canvas XII",
+   "year": "n.d.",
+   "medium": "Video painting, endless loop",
+   "description": "A moving image — a painting that breathes. It never repeats the same moment twice, even in a loop.",
+   "px": [
+    752,
+    416
+   ],
+   "ratio": 1.8076923076923077,
+   "known_title": false,
+   "zone": 2,
+   "scale": [
+    18.69,
+    10.34
+   ],
+   "position": [
+    580.3,
+    124.8,
+    209.3
+   ],
+   "rotation": [
+    0.039,
+    -2.404,
+    0.047
+   ],
+   "frame": "minimal"
+  },
+  {
+   "id": "vid-13",
+   "type": "video",
+   "filename": "assets/paintings/motion13.mp4",
+   "src_file": "37.mp4",
+   "title": "Living Canvas XIII",
+   "year": "n.d.",
+   "medium": "Video painting, endless loop",
+   "description": "A moving image — a painting that breathes. It never repeats the same moment twice, even in a loop.",
+   "px": [
+    752,
+    416
+   ],
+   "ratio": 1.8076923076923077,
+   "known_title": false,
+   "zone": 1,
+   "scale": [
+    19.16,
+    10.6
+   ],
+   "position": [
+    357.4,
+    64.5,
+    -384.6
+   ],
+   "rotation": [
+    0.022,
+    -0.465,
+    0.016
+   ],
+   "frame": "minimal"
+  },
+  {
+   "id": "vid-14",
+   "type": "video",
+   "filename": "assets/paintings/motion14.mp4",
+   "src_file": "39.mp4",
+   "title": "Living Canvas XIV",
+   "year": "n.d.",
+   "medium": "Video painting, endless loop",
+   "description": "A moving image — a painting that breathes. It never repeats the same moment twice, even in a loop.",
+   "px": [
+    752,
+    416
+   ],
+   "ratio": 1.8076923076923077,
+   "known_title": false,
+   "zone": 1,
+   "scale": [
+    19.42,
+    10.74
+   ],
+   "position": [
+    258.3,
+    73.3,
+    -356.8
+   ],
+   "rotation": [
+    0.037,
+    0.609,
+    -0.015
+   ],
+   "frame": "none"
+  },
+  {
+   "id": "vid-15",
+   "type": "video",
+   "filename": "assets/paintings/motion15.mp4",
+   "src_file": "4.mp4",
+   "title": "Living Canvas XV",
+   "year": "n.d.",
+   "medium": "Video painting, endless loop",
+   "description": "A moving image — a painting that breathes. It never repeats the same moment twice, even in a loop.",
+   "px": [
+    752,
+    416
+   ],
+   "ratio": 1.8076923076923077,
+   "known_title": false,
+   "zone": 1,
+   "scale": [
+    14.14,
+    7.82
+   ],
+   "position": [
+    242.5,
+    79.4,
+    -270.5
+   ],
+   "rotation": [
+    0.007,
+    2.368,
+    -0.049
+   ],
+   "frame": "minimal"
+  },
+  {
+   "id": "vid-16",
+   "type": "video",
+   "filename": "assets/paintings/motion16.mp4",
+   "src_file": "5.mp4",
+   "title": "Living Canvas XVI",
+   "year": "n.d.",
+   "medium": "Video painting, endless loop",
+   "description": "A moving image — a painting that breathes. It never repeats the same moment twice, even in a loop.",
+   "px": [
+    688,
+    464
+   ],
+   "ratio": 1.4827586206896552,
+   "known_title": false,
+   "zone": 1,
+   "scale": [
+    16.31,
+    11
+   ],
+   "position": [
+    351.2,
+    75.4,
+    -249.5
+   ],
+   "rotation": [
+    0.005,
+    -2.465,
+    -0.038
+   ],
+   "frame": "minimal"
+  },
+  {
+   "id": "vid-17",
+   "type": "video",
+   "filename": "assets/paintings/motion17.mp4",
+   "src_file": "554.mp4",
+   "title": "Living Canvas XVII",
+   "year": "n.d.",
+   "medium": "Video painting, endless loop",
+   "description": "A moving image — a painting that breathes. It never repeats the same moment twice, even in a loop.",
+   "px": [
+    752,
+    416
+   ],
+   "ratio": 1.8076923076923077,
+   "known_title": false,
+   "zone": 0,
+   "scale": [
+    13.08,
+    7.24
+   ],
+   "position": [
+    -30.2,
+    0.2,
+    -361.3
+   ],
+   "rotation": [
+    0.018,
+    -1.111,
+    0.026
+   ],
+   "frame": "none"
+  },
+  {
+   "id": "vid-18",
+   "type": "video",
+   "filename": "assets/paintings/motion18.mp4",
+   "src_file": "6.mp4",
+   "title": "Living Canvas XVIII",
+   "year": "n.d.",
+   "medium": "Video painting, endless loop",
+   "description": "A moving image — a painting that breathes. It never repeats the same moment twice, even in a loop.",
+   "px": [
+    688,
+    464
+   ],
+   "ratio": 1.4827586206896552,
+   "known_title": false,
+   "zone": 0,
+   "scale": [
+    16.31,
+    11
+   ],
+   "position": [
+    -148.4,
+    13.7,
+    -364.0
+   ],
+   "rotation": [
+    0.024,
+    0.835,
+    -0.012
+   ],
+   "frame": "none"
+  },
+  {
+   "id": "vid-19",
+   "type": "video",
+   "filename": "assets/paintings/motion19.mp4",
+   "src_file": "7.mp4",
+   "title": "Living Canvas XIX",
+   "year": "n.d.",
+   "medium": "Video painting, endless loop",
+   "description": "A moving image — a painting that breathes. It never repeats the same moment twice, even in a loop.",
+   "px": [
+    688,
+    464
+   ],
+   "ratio": 1.4827586206896552,
+   "known_title": false,
+   "zone": 0,
+   "scale": [
+    15.94,
+    10.75
+   ],
+   "position": [
+    -156.5,
+    -0.5,
+    -278.2
+   ],
+   "rotation": [
+    0.027,
+    2.303,
+    -0.007
+   ],
+   "frame": "none"
+  },
+  {
+   "id": "vid-20",
+   "type": "video",
+   "filename": "assets/paintings/motion20.mp4",
+   "src_file": "9.mp4",
+   "title": "Living Canvas XX",
+   "year": "n.d.",
+   "medium": "Video painting, endless loop",
+   "description": "A moving image — a painting that breathes. It never repeats the same moment twice, even in a loop.",
+   "px": [
+    752,
+    416
+   ],
+   "ratio": 1.8076923076923077,
+   "known_title": false,
+   "zone": 0,
+   "scale": [
+    14.62,
+    8.09
+   ],
+   "position": [
+    -48.1,
+    -12.7,
+    -262.2
+   ],
+   "rotation": [
+    -0.024,
+    -2.248,
+    0.014
+   ],
+   "frame": "minimal"
+  }
+ ],
+ "rifts": [
+  {
+   "id": "rift-galaxy",
+   "type": "rift",
+   "title": "The Torn Galaxy",
+   "description": "A galaxy split open. Through the fracture, another picture of the universe leaks out — a fragment of living light that escaped from behind the sky.",
+   "filename": "assets/paintings/rift1.mp4",
+   "position": [
+    360.9,
+    116.0,
+    -58.7
+   ],
+   "rotation": [
+    0.14,
+    -2.915,
+    0.0
+   ],
+   "scale": [
+    46,
+    26
+   ]
+  },
+  {
+   "id": "rift-carp",
+   "type": "rift",
+   "title": "The Carp Rift",
+   "description": "A tear in space, and through it swims a golden carp — a messenger from a world that exists only inside video frames.",
+   "filename": "assets/paintings/rift2.mp4",
+   "position": [
+    -736.7,
+    308.0,
+    95.3
+   ],
+   "rotation": [
+    0.088,
+    0.397,
+    0.0
+   ],
+   "scale": [
+    46,
+    26
+   ]
+  }
+ ],
+ "messages": [
+  {
+   "text": "HELLO, TRAVELER.",
+   "position": [
+    -85.0,
+    24,
+    -224.8
+   ],
+   "look_at": [
+    -102.0,
+    -4,
+    -313.8
+   ]
+  },
+  {
+   "text": "YOU HAVE ENTERED ANOTHER WORLD.",
+   "position": [
+    152.2,
+    88,
+    -313.2
+   ],
+   "look_at": [
+    302.2,
+    60,
+    -312.9
+   ]
+  },
+  {
+   "text": "LOOK CLOSER.",
+   "position": [
+    455.3,
+    152,
+    13.0
+   ],
+   "look_at": [
+    519.1,
+    124,
+    148.8
+   ]
+  },
+  {
+   "text": "ART IS NEVER STILL.",
+   "position": [
+    227.7,
+    216,
+    513.7
+   ],
+   "look_at": [
+    134.1,
+    188,
+    630.9
+   ]
+  },
+  {
+   "text": "YOU ARE NOT JUST OBSERVING.",
+   "position": [
+    -427.7,
+    280,
+    512.9
+   ],
+   "look_at": [
+    -574.5,
+    252,
+    482.1
+   ]
+  },
+  {
+   "text": "KEEP EXPLORING.",
+   "position": [
+    -753.3,
+    344,
+    -175.6
+   ],
+   "look_at": [
+    -792.7,
+    316,
+    -320.3
+   ]
+  }
+ ]
+}

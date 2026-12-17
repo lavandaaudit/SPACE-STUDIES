@@ -1,0 +1,164 @@
+# IBONARIUM ART GALLERY — Interactive Cosmic Art Universe
+
+An immersive 3D art gallery for GitHub Pages. Not a conventional website — a
+surreal universe where visitors freely fly through outer space and discover
+original oil paintings and living video canvases floating between nebulae,
+ruined colonnades, planets and torn worlds.
+
+**Stack:** Three.js (r160, vendored) · vanilla ES Modules · WebGL · zero build
+step · zero backend · zero paid APIs. All assets are local.
+
+---
+
+## Quick start (local)
+
+Any static file server works. From the project folder:
+
+```bash
+# Python
+python -m http.server 8000
+# then open http://localhost:8000
+
+# or Node
+npx serve .
+```
+
+Opening `index.html` directly from disk will not work — ES modules and the
+collection JSON need HTTP.
+
+## Deploy to GitHub Pages
+
+1. Create a repository (or use an existing one) and push this folder's
+   contents to it:
+
+   ```bash
+   git init
+   git add -A
+   git commit -m "IBONARIUM ART GALLERY"
+   git remote add origin https://github.com/<user>/<repo>.git
+   git push -u origin main
+   ```
+
+2. Repository **Settings → Pages → Source: Deploy from a branch → main →
+   / (root)** → Save.
+3. In a couple of minutes the gallery is live at
+   `https://<user>.github.io/<repo>/`.
+
+All paths are relative, so it also works from a project subpath
+(`/repo-name/`) without any configuration. `.nojekyll` is included.
+
+---
+
+## Controls
+
+| Input | Action |
+| --- | --- |
+| **W A S D** | move forward / left / back / right |
+| **Mouse** | look (click the canvas to lock the pointer) |
+| **Space** | ascend |
+| **Shift** | descend |
+| **Mouse wheel** | flight speed ×0.2 … ×9 |
+| **E** | inspect the nearby painting / close inspection |
+| **Wheel (inspecting)** | zoom into the artwork |
+| **← / → (inspecting)** | previous / next artwork |
+| **ESC** | exit inspection / pause menu |
+| **M** | sound on / off |
+| **Touch** | left joystick — move, drag — look, UP / DOWN / INSPECT buttons |
+
+## The universe
+
+- **6 cosmic worlds** along a spiral route — AMBER UNIVERSE, MAGENTA VOID,
+  EMERALD SPACE, ICE GALAXY, CRIMSON WORLD, WHITE DIMENSION. Palettes,
+  fog, lights, nebulae and interface accent cross-fade smoothly as you fly —
+  there are no walls, no floors, no conventional rooms.
+- **48 artworks**: 28 oil paintings (real frames: ornate gold / minimal /
+  frameless) and 20 living video paintings that start playing as you approach.
+- **2 rifts** — torn worlds ("The Torn Galaxy", "The Carp Rift"): a cracked
+  galaxy with a video leaking through the fracture.
+- **The unreachable sun** — rebuilt from the "SONYACHNA SYSTEMA" reference:
+  flares, solar wind, energy particles. It lives in the sky layer, so flying
+  toward it never closes the distance. Its activity is driven by **real NOAA
+  space weather** (solar cycle SSN + planetary K-index, refreshed every 30
+  minutes); offline it falls back to a deterministic simulated weather model.
+- **Living typography** — greetings ("HELLO, TRAVELER.", "ART IS NEVER
+  STILL."…) are assembled from thousands of particles and dissolve into them
+  as you approach or leave.
+
+## Editing the collection
+
+Everything is data-driven from `data/collection.json`:
+
+```json
+{
+  "id": "img-01",
+  "type": "image",                  // "image" | "video"
+  "filename": "assets/paintings/painting01.jpg",
+  "title": "Summer Landscape",
+  "year": "2019",
+  "medium": "Oil on canvas",
+  "description": "A warm summer day…",
+  "px": [765, 782],                 // source pixels (keep aspect correct)
+  "scale": [15.98, 16.33],          // world size in units (width, height)
+  "position": [301.2, 35.1, -233.6],
+  "rotation": [0.037, -3.114, -0.033],
+  "frame": "ornate"                 // "ornate" | "minimal" | "none"
+}
+```
+
+- **Add / replace a painting** — drop the file into
+  `assets/paintings/`, add (or edit) an entry in `data/collection.json`.
+  Keep `scale` proportional to `px` so the art is never stretched.
+- **Titles / years / descriptions** — edit `title`, `year`, `medium`,
+  `description`. Entries marked `known_title: false` are placeholders waiting
+  for archival data.
+- **Move a painting** — edit `position` `[x, y, z]` (world coordinates;
+  the six worlds' centers are listed in the `zones` array of the same file).
+- **Rotate** — `rotation` is an Euler `[x, y, z]` in radians; for a plane
+  facing some point, `y ≈ atan2(dx, dz)` is usually enough.
+- **Video paintings** — `"type": "video"`, mp4 file, muted + looped
+  automatically. If you add a new video, also drop a first-frame thumbnail
+  `assets/thumbs/<id>.jpg` for the collection grid (any JPEG, ~384px wide).
+
+## Project structure
+
+```
+index.html                  entry point + UI markup
+styles.css                  interface styling
+data/collection.json        zones, artworks, rifts, messages, spawn
+vendor/three.module.js      Three.js r160 (vendored, no CDN needed)
+assets/paintings/           all paintings & video canvases
+assets/thumbs/              first-frame thumbnails of video works
+assets/fonts/               Cormorant Garamond + Marcellus (local, woff2)
+assets/logo-badge.png       Ibonarium badge
+src/
+  main.js                   boot, scene, main loop, mode orchestration
+  config.js                 tuning constants
+  utils/SpaceWeather.js     NOAA space weather + simulated fallback
+  world/
+    ColorZones.js           6-zone palette blending
+    Starfield.js            far + near star layers
+    Nebula.js               instanced procedural nebula clouds
+    Environment.js          planets, ruins, crystals, monoliths, debris,
+                            torn fragments, gates, dust
+    Sun.js                  the unreachable space-weather sun
+    Rift.js                 torn worlds with video inside
+  flight/FlightController.js  WASD/mouse/touch flight with inertia, autopilot
+  gallery/
+    Painting.js             framed canvas / video canvas
+    PaintingManager.js      lazy loading, proximity, highlighting
+    PaintingInspector.js    inspection camera, zoom, navigation
+  typography/LivingText.js  particle typography (dissolve/liquid/warp/scatter)
+  interface/HUD.js, Menu.js, Intro.js, LoadingScreen.js
+  audio/AudioManager.js     procedural drones + chimes (no audio files)
+```
+
+## Performance notes
+
+- Paintings and videos load lazily by distance; distant videos pause.
+- Starfield, nebulae and dust are single-draw GPU point/instanced systems.
+- Pixel ratio is capped at 1.75; fog + frustum culling keep draw calls sane.
+- WebGL fallback screen is shown when context creation fails.
+
+---
+
+*IBONARIUM COSMO DYNAMICS LAB LIVE — est. 2026.*

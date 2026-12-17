@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>IBONARIUM ART GALLERY — Interactive Cosmic Art Universe</title>
+<meta name="description" content="An immersive 3D art gallery in outer space. Fly between floating oil paintings and living video canvases across six ever-changing cosmic worlds." />
+<link rel="icon" type="image/png" href="./assets/logo-badge.png" />
+<meta property="og:title" content="IBONARIUM ART GALLERY" />
+<meta property="og:description" content="Fly through a surreal universe of floating paintings. Six worlds, one endless sky." />
+<meta property="og:image" content="./assets/logo-badge.png" />
+<link rel="stylesheet" href="./assets/fonts/fonts.css" />
+<link rel="stylesheet" href="./styles.css" />
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three.module.js"
+  }
+}
+</script>
+</head>
+<body>
+
+<canvas id="scene"></canvas>
+
+<!-- ==================== LOADING ==================== -->
+<div id="loading">
+  <div class="load-brand">IBONARIUM</div>
+  <div class="load-sub">ART GALLERY</div>
+  <div class="load-bar"><div class="load-fill" id="load-fill"></div></div>
+  <div class="load-status" id="load-status">CALIBRATING STARS</div>
+  <div class="load-pct" id="load-pct">0%</div>
+</div>
+
+<!-- ==================== INTRO ==================== -->
+<div id="intro" class="hidden">
+  <canvas id="intro-stars"></canvas>
+  <div id="intro-logo" aria-label="IBONARIUM"></div>
+  <div id="intro-tag">ART GALLERY &mdash; AN INFINITE COLLECTION</div>
+  <div id="intro-hint">SIX WORLDS OF LIGHT. ONE ENDLESS SKY.</div>
+  <div id="intro-skip">SKIP</div>
+</div>
+
+<!-- ==================== MENU ==================== -->
+<div id="menu" class="hidden">
+  <div class="menu-backdrop"></div>
+  <div class="menu-inner">
+    <div class="menu-eyebrow">UNDERGROUND COSMO DYNAMICS LAB</div>
+    <h1 class="menu-title">IBONARIUM</h1>
+    <div class="menu-divider"></div>
+    <div class="menu-sub">ART&nbsp;GALLERY</div>
+    <nav class="menu-nav">
+      <button class="menu-item" id="m-enter"><span class="mi-num">01</span><span class="mi-label">ENTER UNIVERSE</span></button>
+      <button class="menu-item" id="m-collection"><span class="mi-num">02</span><span class="mi-label">COLLECTION</span></button>
+      <button class="menu-item" id="m-about"><span class="mi-num">03</span><span class="mi-label">ABOUT</span></button>
+      <button class="menu-item" id="m-sound"><span class="mi-num">04</span><span class="mi-label">SOUND OFF</span></button>
+    </nav>
+    <div class="menu-foot">
+      <span>WASD MOVE &nbsp;&middot;&nbsp; MOUSE LOOK &nbsp;&middot;&nbsp; E INSPECT &nbsp;&middot;&nbsp; SPACE / SHIFT UP-DOWN &nbsp;&middot;&nbsp; WHEEL SPEED</span>
+      <span class="menu-foot-2">HEADPHONES RECOMMENDED &middot; THE SUN IS OUT OF REACH</span>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== HUD ==================== -->
+<div id="hud" class="hidden">
+  <div id="vignette"></div>
+  <div id="brand-mini">IBONARIUM <span>ART GALLERY</span></div>
+  <div id="crosshair"><span class="ch-dot"></span><span class="ch-ring"></span></div>
+  <div id="zone-banner"><div id="zone-name"></div><div id="zone-sub"></div></div>
+  <div id="prompt" class="hidden"><span id="prompt-title"></span><span class="prompt-row"><kbd>E</kbd> <em id="prompt-action">INSPECT</em></span></div>
+  <div id="toast"></div>
+  <div id="solar">SOLAR ACTIVITY &mdash; SYNCING&hellip;</div>
+  <div id="speed"></div>
+  <div id="hints">
+    <span><b>W A S D</b> MOVE</span><span><b>MOUSE</b> LOOK</span><span><b>E</b> INSPECT</span><span><b>SPACE</b> UP</span><span><b>SHIFT</b> DOWN</span><span><b>WHEEL</b> SPEED</span>
+  </div>
+</div>
+
+<!-- ==================== COLLECTION ==================== -->
+<div id="collection" class="modal hidden">
+  <div class="modal-head">
+    <div><div class="modal-eyebrow">THE COLLECTION</div><div class="modal-title">Every work that drifts in this universe</div></div>
+    <button class="modal-close" data-close>&#215;</button>
+  </div>
+  <div class="modal-body">
+    <div id="collection-grid" class="cgrid"></div>
+  </div>
+</div>
+
+<!-- ==================== ABOUT ==================== -->
+<div id="about" class="modal hidden">
+  <div class="modal-head">
+    <div><div class="modal-eyebrow">ABOUT</div><div class="modal-title">A museum with no walls</div></div>
+    <button class="modal-close" data-close>&#215;</button>
+  </div>
+  <div class="modal-body about-body">
+    <img class="about-badge" src="./assets/logo-badge.png" alt="Ibonarium badge" />
+    <div class="about-text">
+      <p><b>IBONARIUM ART GALLERY</b> is not a building. It is a corner of the universe where painting escaped the wall.</p>
+      <p>Original oil canvases and living video paintings hang in open space, among ruined colonnades, torn worlds and slowly breathing nebulae. There are no floors and no ceilings here &mdash; only distance, light and six kinds of cosmic weather.</p>
+      <p>Fly closer. Every work tolerates attention. The sun watches from far away and is impossible to reach; its flares respond to the real solar activity reported by NOAA.</p>
+      <p class="about-meta">48 WORKS &middot; 6 WORLDS &middot; 2 RIFTS &middot; EST. 2026<br/>IBONARIUM COSMO DYNAMICS LAB LIVE</p>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== INSPECTOR ==================== -->
+<div id="inspector" class="hidden">
+  <button id="insp-close"><span>&#215;</span> <em>ESC</em></button>
+  <div id="insp-panel">
+    <div id="insp-title"></div>
+    <div id="insp-meta"></div>
+    <div id="insp-desc"></div>
+  </div>
+  <div id="insp-nav">
+    <button id="insp-prev">&#8592;</button>
+    <span id="insp-counter"></span>
+    <button id="insp-next">&#8594;</button>
+  </div>
+  <div id="insp-zoom-hint">WHEEL TO DRAW CLOSER</div>
+</div>
+
+<!-- ==================== TOUCH CONTROLS ==================== -->
+<div id="touch-ui" class="hidden">
+  <div id="joystick"><div id="joy-stick"></div></div>
+  <div class="tbtns">
+    <button class="tbtn" id="t-up">UP</button>
+    <button class="tbtn" id="t-down">DOWN</button>
+    <button class="tbtn wide" id="t-e">INSPECT</button>
+  </div>
+</div>
+
+<!-- ==================== WEBGL FALLBACK ==================== -->
+<div id="nogl" class="hidden">
+  <div class="nogl-inner">
+    <div class="load-brand">IBONARIUM</div>
+    <p>This universe requires WebGL. Your browser or device seems to have it disabled.</p>
+    <p>Try a recent version of Chrome, Firefox, Edge or Safari with hardware acceleration enabled.</p>
+  </div>
+</div>
+
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
