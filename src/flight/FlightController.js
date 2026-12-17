@@ -20,7 +20,9 @@ export class FlightController {
     this.onInteract = null;
     this.onEscape = null;
     this.onAnyInput = null;
+    this.onTourEnd = null;
     this.enabled = false;
+    this._tour = null;
 
     this._touch = {
       joystick: null,
@@ -36,6 +38,8 @@ export class FlightController {
     window.addEventListener('keydown', (e) => {
       if (e.repeat) return;
       const k = e.code;
+      // any key cancels the ambient autopilot
+      if (this.mode === 'tour' && this._tour) { this.stopTour(); return; }
       this.keys.add(k);
       if (k === 'KeyE' && this.onInteract) this.onInteract();
       if (k === 'Escape' && this.onEscape) this.onEscape();
@@ -87,6 +91,7 @@ export class FlightController {
       const stick = document.getElementById('joy-stick');
       joy.addEventListener('touchstart', (e) => {
         e.preventDefault();
+        if (this.mode === 'tour' && this._tour) { this.stopTour(); return; }
         const t = e.changedTouches[0];
         this._touch.joystick = { id: t.identifier, cx: t.clientX, cy: t.clientY };
       }, { passive: false });
@@ -113,6 +118,7 @@ export class FlightController {
 
       // look drag on the rest of the screen
       this.dom.addEventListener('touchstart', (e) => {
+        if (this.mode === 'tour' && this._tour) { this.stopTour(); return; }
         const t = e.changedTouches[0];
         this._touch.look = { id: t.identifier, x: t.clientX, y: t.clientY };
       }, { passive: true });
@@ -167,6 +173,10 @@ export class FlightController {
 
   // current camera orientation (yaw/pitch), with optional glide
   update(dt, inputEnabled = true) {
+    if (this.mode === 'tour' && this._tour) {
+      this._updateTour(dt);
+      return;
+    }
     const v = this.velocity;
     const cfg = CONFIG.flight;
     const k = this.keys;
@@ -257,6 +267,46 @@ export class FlightController {
   }
 
   cancelAutopilot() { this.mode = 'flight'; }
+
+  /* ---------------- ambient autopilot (the tour) ----------------
+     The traveler sits back and drifts slowly along the grand route
+     through all worlds; the album keeps playing. Any input returns
+     manual control. */
+  startTour(curve, speed = 13) {
+    this._tour = {
+      curve,
+      len: curve.getLength(),
+      t: Math.random() * curve.getLength() * 0.12,
+      speed,
+    };
+    this.mode = 'tour';
+    this.enabled = false;
+    if (document.pointerLockElement) document.exitPointerLock();
+    const touchUI = document.getElementById('touch-ui');
+    if (touchUI) touchUI.classList.add('hidden');
+  }
+
+  stopTour() {
+    this._tour = null;
+    this.velocity.set(0, 0, 0);
+    this.setMode('flight');
+    this.syncFromCamera();
+    if (this.onTourEnd) this.onTourEnd();
+  }
+
+  _updateTour(dt) {
+    const tour = this._tour;
+    tour.t += tour.speed * dt;
+    const tt = ((tour.t / tour.len) % 1 + 1) % 1;
+    const p = tour.curve.getPointAt(tt);
+    // gentle vertical breathing so the drift feels alive
+    p.y += Math.sin(performance.now() * 0.00033) * 7;
+    this.camera.position.lerp(p, 1 - Math.exp(-2.5 * dt));
+    const ahead = tour.curve.getPointAt((tt + 0.007) % 1);
+    ahead.y += Math.sin(performance.now() * 0.00045 + 1.7) * 5;
+    this.camera.lookAt(ahead);
+    if (this.onTourProgress) this.onTourProgress(tt);
+  }
 }
 
 const _qTmp = new THREE.Quaternion();

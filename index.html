@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>IBONARIUM ART GALLERY — Interactive Cosmic Art Universe</title>
-<meta name="description" content="An immersive 3D art gallery in outer space. Fly between floating holographic paintings and living video canvases across nine ever-changing cosmic worlds." />
+<title>AMBIENTWORK.2025 — IN SPACE GALLERY · IBONARIUM</title>
+<meta name="description" content="AMBIENTWORK.2025 — an album playing in space. Fly between floating holographic paintings and living video canvases across nine cosmic worlds. Lavanda, audit project 2026." />
 <link rel="icon" type="image/png" href="./assets/logo-badge.png" />
-<meta property="og:title" content="IBONARIUM ART GALLERY" />
-<meta property="og:description" content="Fly through a surreal universe of floating paintings. Six worlds, one endless sky." />
+<meta property="og:title" content="AMBIENTWORK.2025 — IN SPACE GALLERY" />
+<meta property="og:description" content="An album that plays while you travel the universe. Lavanda, audit project 2026." />
 <meta property="og:image" content="./assets/logo-badge.png" />
 <link rel="stylesheet" href="./assets/fonts/fonts.css" />
 <link rel="stylesheet" href="./styles.css" />
@@ -25,10 +25,10 @@
 
 <!-- ==================== LOADING ==================== -->
 <div id="loading">
-  <div class="load-brand">IBONARIUM</div>
-  <div class="load-sub">ART GALLERY</div>
+  <div class="load-brand">AMBIENTWORK<span class="load-yr">.2025</span></div>
+  <div class="load-sub">IN SPACE GALLERY</div>
   <div class="load-bar"><div class="load-fill" id="load-fill"></div></div>
-  <div class="load-status" id="load-status">CALIBRATING STARS</div>
+  <div class="load-status" id="load-status">TUNING THE ALBUM</div>
   <div class="load-pct" id="load-pct">0%</div>
 </div>
 
@@ -36,8 +36,8 @@
 <div id="intro" class="hidden">
   <canvas id="intro-stars"></canvas>
   <div id="intro-logo" aria-label="IBONARIUM"></div>
-  <div id="intro-tag">ART GALLERY &mdash; AN INFINITE COLLECTION</div>
-  <div id="intro-hint">FIND THE SIX STAR KEYS. OPEN THE WAY BETWEEN GALAXIES.</div>
+  <div id="intro-tag">AN ALBUM PLAYING IN SPACE &mdash; FLY AND LISTEN</div>
+  <div id="intro-hint">LAVANDA &middot; AUDIT PROJECT 2026 &mdash; FIND THE SIX STAR KEYS</div>
   <div id="intro-skip">SKIP</div>
 </div>
 
@@ -45,10 +45,10 @@
 <div id="menu" class="hidden">
   <div class="menu-backdrop"></div>
   <div class="menu-inner">
-    <div class="menu-eyebrow">UNDERGROUND COSMO DYNAMICS LAB</div>
-    <h1 class="menu-title">IBONARIUM</h1>
+    <div class="menu-eyebrow">LAVANDA &middot; AUDIT PROJECT 2026</div>
+    <h1 class="menu-title">AMBIENTWORK<span class="menu-yr">.2025</span></h1>
     <div class="menu-divider"></div>
-    <div class="menu-sub">ART&nbsp;GALLERY</div>
+    <div class="menu-sub">IN&nbsp;SPACE&nbsp;GALLERY</div>
     <nav class="menu-nav">
       <button class="menu-item" id="m-enter"><span class="mi-num">01</span><span class="mi-label">ENTER UNIVERSE</span></button>
       <button class="menu-item" id="m-collection"><span class="mi-num">02</span><span class="mi-label">COLLECTION</span></button>
@@ -57,8 +57,8 @@
       <button class="menu-item" id="m-sound"><span class="mi-num">05</span><span class="mi-label">SOUND ON</span></button>
     </nav>
     <div class="menu-foot">
-      <span>WASD MOVE &nbsp;&middot;&nbsp; MOUSE LOOK &nbsp;&middot;&nbsp; E INSPECT &nbsp;&middot;&nbsp; SPACE / SHIFT UP-DOWN &nbsp;&middot;&nbsp; WHEEL SPEED &nbsp;&middot;&nbsp; M MUSIC &nbsp;&middot;&nbsp; N SOUND</span>
-      <span class="menu-foot-2">FIND THE SIX STAR KEYS &middot; THE MUSIC WAKES WHEN YOU ENTER</span>
+      <span>WASD MOVE &nbsp;&middot;&nbsp; MOUSE LOOK &nbsp;&middot;&nbsp; E INSPECT &nbsp;&middot;&nbsp; SPACE / SHIFT UP-DOWN &nbsp;&middot;&nbsp; WHEEL SPEED &nbsp;&middot;&nbsp; M MUSIC</span>
+      <span class="menu-foot-2">AN ALBUM THAT PLAYS WHILE YOU TRAVEL THE UNIVERSE &middot; THE MUSIC WAKES WHEN YOU ENTER</span>
     </div>
   </div>
 </div>
@@ -74,12 +74,52 @@
   <div id="solar">SOLAR ACTIVITY &mdash; SYNCING&hellip;</div>
   <div id="speed"></div>
   <div id="quest"><span id="quest-galaxy">GALAXY I</span><span id="quest-keys">STAR KEYS <b>0 / 6</b></span></div>
-  <button id="vol-btn" title="VOLUME — press: louder / quieter / mute">
-    <span id="vol-icon">&#128266;</span>
-    <span id="vol-bars"><i></i><i></i><i></i><i></i></span>
-  </button>
+  <div id="bottom-bar">
+    <button id="vol-btn" title="ALBUM VOLUME — press: louder / quieter / mute">
+      <span id="vol-icon">&#128266;</span>
+      <span id="vol-bars"><i></i><i></i><i></i><i></i></span>
+    </button>
+    <button id="btn-controls" class="bar-btn" title="CONTROLS">
+      <span class="bar-ico">&#9776;</span><span class="bar-txt">CONTROLS</span>
+    </button>
+    <button id="btn-autopilot" class="bar-btn" title="AUTOPILOT — slow drift through the worlds">
+      <span class="bar-ico">&#9992;</span><span class="bar-txt" id="ap-label">AUTOPILOT</span>
+    </button>
+  </div>
   <div id="hints">
-    <span><b>W A S D</b> MOVE</span><span><b>MOUSE</b> LOOK</span><span><b>E</b> INSPECT</span><span><b>SPACE</b> UP</span><span><b>SHIFT</b> DOWN</span><span><b>WHEEL</b> SPEED</span><span><b>M</b> MUSIC</span><span><b>N</b> SOUND</span>
+    <span><b>W A S D</b> MOVE</span><span><b>MOUSE</b> LOOK</span><span><b>E</b> INSPECT</span><span><b>SPACE</b> UP</span><span><b>SHIFT</b> DOWN</span><span><b>WHEEL</b> SPEED</span><span><b>M</b> MUSIC</span>
+  </div>
+</div>
+
+<!-- ==================== CONTROLS PANEL ==================== -->
+<div id="controls-panel" class="hidden">
+  <div class="modal-head">
+    <div><div class="modal-eyebrow">CONTROLS</div><div class="modal-title">How to travel</div></div>
+    <button class="modal-close" data-close>&#215;</button>
+  </div>
+  <div class="modal-body cp-body">
+    <div class="cp-col">
+      <div class="cp-h">COMPUTER</div>
+      <div class="cp-row"><kbd>W A S D</kbd><em>move</em></div>
+      <div class="cp-row"><kbd>MOUSE</kbd><em>look around</em></div>
+      <div class="cp-row"><kbd>E</kbd><em>inspect a work</em></div>
+      <div class="cp-row"><kbd>SPACE / SHIFT</kbd><em>rise / sink</em></div>
+      <div class="cp-row"><kbd>WHEEL</kbd><em>flight speed</em></div>
+      <div class="cp-row"><kbd>M</kbd><em>album on / off</em></div>
+    </div>
+    <div class="cp-col">
+      <div class="cp-h">PHONE / TABLET</div>
+      <div class="cp-row"><kbd>JOYSTICK</kbd><em>move (bottom left)</em></div>
+      <div class="cp-row"><kbd>DRAG</kbd><em>look around</em></div>
+      <div class="cp-row"><kbd>UP · DOWN</kbd><em>rise / sink</em></div>
+      <div class="cp-row"><kbd>INSPECT</kbd><em>open the work in front of you</em></div>
+      <div class="cp-row"><kbd>AUTOPILOT</kbd><em>sit back — the world drifts by, the album plays</em></div>
+    </div>
+    <div class="cp-col">
+      <div class="cp-h">THE ALBUM</div>
+      <div class="cp-note">AMBIENTWORK.2025 plays on its own while you travel.<br/>The sound button at the bottom edge makes it louder, quieter or silent.</div>
+      <div class="cp-note dim">lavanda &middot; audit project 2026</div>
+    </div>
   </div>
 </div>
 
@@ -103,11 +143,12 @@
   <div class="modal-body about-body">
     <img class="about-badge" src="./assets/logo-badge.png" alt="Ibonarium badge" />
     <div class="about-text">
+      <p><b>AMBIENTWORK.2025</b> is the album of this gallery — it plays by itself while you drift between the worlds. You are not looking at a player: the music simply lives here, in the space, and the paintings breathe in time with it.</p>
       <p><b>IBONARIUM ART GALLERY</b> is not a building. It is a corner of the universe where painting escaped the wall.</p>
       <p>Every canvas hangs inside its own living nebula — glowing gas, drifting glass fragments and rim stars, each painting breathing with a different rhythm. The Cosmic Web hologram between the worlds replays video memories: the films play on their own, and only when you press <b>E</b> do they give up their description and the picture they remember.</p>
       <p><b>The story:</b> you are a traveler stranded in an alien galaxy. Six Star Keys sleep inside six paintings — one per world. Claim them all and the Torn Galaxy becomes a gate to the next universe. Fly in, and the search begins again, one galaxy further from home.</p>
       <p>Fly closer. Every work tolerates attention. The sun watches from far away and is impossible to reach; its flares respond to the real solar activity reported by NOAA. Music wakes the moment you appear in the world — press the sound button at the bottom edge to make it louder, quieter or silent.</p>
-      <p class="about-meta">48 WORKS &middot; 9 WORLDS &middot; 2 RIFTS &middot; 4 HOLOGRAM MEMORIES &middot; EST. 2026<br/>IBONARIUM COSMO DYNAMICS LAB LIVE</p>
+      <p class="about-meta">AMBIENTWORK.2025 &middot; LAVANDA, AUDIT PROJECT 2026<br/>48 WORKS &middot; 9 WORLDS &middot; 2 RIFTS &middot; 4 HOLOGRAM MEMORIES<br/>IBONARIUM COSMO DYNAMICS LAB LIVE</p>
     </div>
   </div>
 </div>

@@ -1,9 +1,10 @@
 // IBONARIUM audio — two independent buses with their own volume:
-//   MUSIC: the lavanda space music YouTube channel, played as a hidden
+//   MUSIC: AMBIENTWORK.2025 — the lavanda space album, played as a hidden
 //          IFrame radio with a seamless generative synth fallback; starts
 //          by itself when the traveler appears in the world (fired from
-//          the ENTER click gesture).
-//   SOUND: chimes, wind, flare rumbles, quest fanfares.
+//          the ENTER click gesture). This is the only voice of the gallery.
+//   SOUND: chimes and quest fanfares — OFF by default; the traveler may
+//          enable them from the menu.
 // No audio files needed; the synth is fully procedural.
 
 // The channel's uploads playlist (UU + channelId) — every new video the
@@ -18,7 +19,8 @@ export class AudioManager {
     this.zone = '';
     this.started = false;
     this.musicOn = localStorage.getItem('ibonarium-music-on') !== '0';
-    this.sfxOn = localStorage.getItem('ibonarium-sfx-on') !== '0';
+    // the album is the only voice here — ambience stays silent until asked for
+    this.sfxOn = localStorage.getItem('ibonarium-sfx-on') === '1';
     this.musicVol = parseFloat(localStorage.getItem('ibonarium-music-vol') ?? '0.7');
     this.sfxVol = parseFloat(localStorage.getItem('ibonarium-sfx-vol') ?? '0.8');
     if (!isFinite(this.musicVol)) this.musicVol = 0.7;
@@ -127,27 +129,6 @@ export class AudioManager {
     lfoGain.gain.value = 0.14;
     lfo.connect(lfoGain).connect(this.padGain.gain);
     lfo.start();
-
-    // cosmic wind (SOUND bus)
-    const len = ctx.sampleRate * 2;
-    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-    const data = buf.getChannelData(0);
-    let last = 0;
-    for (let i = 0; i < len; i++) {
-      const white = Math.random() * 2 - 1;
-      last = (last + 0.02 * white) / 1.02;
-      data[i] = last * 3.2;
-    }
-    const noise = ctx.createBufferSource();
-    noise.buffer = buf;
-    noise.loop = true;
-    const nFilter = ctx.createBiquadFilter();
-    nFilter.type = 'lowpass';
-    nFilter.frequency.value = 240;
-    this.windGain = ctx.createGain();
-    this.windGain.gain.value = 0.06;
-    noise.connect(nFilter).connect(this.windGain).connect(this.sfxBus);
-    noise.start();
   }
 
   /* ================= YouTube radio ================= */

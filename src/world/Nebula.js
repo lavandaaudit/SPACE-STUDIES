@@ -93,22 +93,22 @@ export class Nebula {
     for (const a of artworks) {
       const ap = a.position;
       const pal = Z[a.zone % Z.length] || Z[0];
-      for (let i = 0; i < 7; i++) {
+      for (let i = 0; i < 11; i++) {
         const a2 = Math.random() * Math.PI * 2;
-        const r2 = 26 + Math.random() * 60;
+        const r2 = 22 + Math.random() * 78;
         instances.push({
-          p: [ap[0] + Math.cos(a2) * r2, ap[1] + (Math.random() - 0.5) * 46, ap[2] + Math.sin(a2) * r2],
+          p: [ap[0] + Math.cos(a2) * r2, ap[1] + (Math.random() - 0.5) * 60, ap[2] + Math.sin(a2) * r2],
           colorA: pal.nebA, colorB: pal.nebB,
-          size: 120 + Math.random() * 210,
+          size: 150 + Math.random() * 280,
           seed: Math.random(),
         });
       }
-      // a couple of close veils right across the frame edges
-      for (let i = 0; i < 3; i++) {
+      // close veils right across the frame — the picture seen through torn gas
+      for (let i = 0; i < 5; i++) {
         instances.push({
-          p: [ap[0] + (Math.random() - 0.5) * 70, ap[1] + (Math.random() - 0.5) * 40, ap[2] + (Math.random() - 0.5) * 30],
+          p: [ap[0] + (Math.random() - 0.5) * 66, ap[1] + (Math.random() - 0.5) * 44, ap[2] + (Math.random() - 0.5) * 34],
           colorA: pal.nebA, colorB: pal.nebB,
-          size: 200 + Math.random() * 260,
+          size: 230 + Math.random() * 300,
           seed: Math.random(),
         });
       }

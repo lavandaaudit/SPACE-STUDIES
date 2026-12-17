@@ -131,6 +131,60 @@ void main() {
   gl_FragColor = vec4(col, a);
 }`;
 
+/* ------- the torn sheet: a dense veil of fog in front of the artwork.
+   The painting is seen through a ragged tear in the fog-paper; the tear's
+   rim slowly wanders, fog wisps creep inside. Dissolves when close. ------- */
+const VEIL_VERT = /* glsl */`
+varying vec2 vUv;
+void main() {
+  vUv = uv;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+}`;
+
+const VEIL_FRAG = /* glsl */`
+uniform float uTime;
+uniform float uFade;
+uniform float uSeed;
+uniform vec3 uColA;
+uniform vec3 uColB;
+varying vec2 vUv;
+
+float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float noise(vec2 p) {
+  vec2 i = floor(p); vec2 f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),
+             mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
+}
+float fbm(vec2 p) {
+  float v = 0.0; float a = 0.5;
+  for (int i = 0; i < 4; i++) { v += a * noise(p); p = p * 2.03 + vec2(11.3, 7.9); a *= 0.5; }
+  return v;
+}
+
+void main() {
+  vec2 c = (vUv - 0.5) * 2.0;
+  float r = length(c);
+  float ang = atan(c.y, c.x);
+  // the wandering torn rim of the opening
+  float torn = 0.30
+    + 0.12 * fbm(vec2(cos(ang), sin(ang)) * 2.8 + uSeed * 13.0)
+    + 0.05 * fbm(vec2(cos(ang), sin(ang)) * 7.0 - uTime * 0.012);
+  // outside the tear: dense fog-paper; inside: the view
+  float hole = smoothstep(torn - 0.14, torn + 0.02, r);
+  float paper = 0.60 + 0.40 * fbm(vUv * 5.5 + uSeed * 31.0);
+  // wisps of fog creeping into the tear
+  float creep = smoothstep(torn - 0.36, torn, r) * 0.5;
+  // soft round falloff — no hard quad edges, just fog thinning into space
+  float edgeFall = smoothstep(1.05, 0.42, r);
+  float a = uFade * edgeFall * (hole * paper + creep * (1.0 - hole));
+  a = clamp(a, 0.0, 0.9);
+  vec3 col = mix(uColB, uColA, fbm(vUv * 3.2 + uSeed * 7.0));
+  col += vec3(1.0, 0.97, 0.92) * pow(max(0.0, 1.0 - r), 2.0) * 0.3;
+  col = mix(col, vec3(0.72, 0.7, 0.68), 0.35 * paper * edgeFall);
+  gl_FragColor = vec4(col, a);
+}`;
+
 /* ------- edge motes (star dust hovering at the canvas rim) ------- */
 const MOTE_VERT = /* glsl */`
 attribute float aSeed;
@@ -225,6 +279,7 @@ export class Painting {
     });
     this._buildAura(w, h);
     this._buildEdgeClouds(w, h);
+    this._buildVeil(w, h);
 
     /* ---- translucent glass fragments drifting near the canvas ---- */
     this.fragMat = new THREE.MeshBasicMaterial({
@@ -320,6 +375,30 @@ export class Painting {
       this.inner.add(m);
       this.edgeQuads.push(m);
     }
+  }
+
+  /* the torn-sheet veil: dense fog-paper in front, the artwork seen
+     through a ragged tear; fades away as the traveler approaches */
+  _buildVeil(w, h) {
+    const span = Math.max(w, h);
+    this.veilUniforms = {
+      uColA: this.auraUniforms.uColA,
+      uColB: this.auraUniforms.uColB,
+      uTime: this.auraUniforms.uTime,
+      uSeed: { value: Math.random() * 10 },
+      uFade: { value: 1 },
+    };
+    this.veilMat = new THREE.ShaderMaterial({
+      uniforms: this.veilUniforms,
+      vertexShader: VEIL_VERT, fragmentShader: VEIL_FRAG,
+      transparent: true, depthWrite: false, side: THREE.DoubleSide,
+    });
+    const veil = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), this.veilMat);
+    veil.scale.set(span * 2.5, span * 2.5, 1);
+    veil.position.z = span * 0.24;
+    veil.renderOrder = 6;
+    this.inner.add(veil);
+    this.veilMesh = veil;
   }
 
   _buildFragments(w, h) {
@@ -492,6 +571,12 @@ export class Painting {
       }
     }
     u.uBoost.value = boost;
+    // the torn veil lives far away and dissolves on approach
+    if (this.veilUniforms) {
+      this.veilUniforms.uTime.value = t;
+      this.veilUniforms.uFade.value =
+        smoothstep(46, 125, camDist ?? 999) * (0.92 + 0.08 * Math.sin(t * 0.3 + this.veilUniforms.uSeed.value));
+    }
     this.moteUniforms.uTwinkle.value = twinkle;
     this.glowMat.color.lerp(palette.accent, 0.03);
     this.glowMat.opacity = glowOp;

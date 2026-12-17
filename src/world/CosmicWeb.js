@@ -368,6 +368,14 @@ export class CosmicWeb {
     return this.memoryItems.map(c => ({ kind: 'holo', holo: c, data: c.data, obj: c.obj }));
   }
 
+  // world-space points of the memory cells (for fog stations around the screens)
+  getMemoryPoints() {
+    return this.memoryItems.map(c => {
+      const p = c.obj.position;
+      return [this.group.position.x + p.x, this.group.position.y + p.y, this.group.position.z + p.z];
+    });
+  }
+
   update(t, dt) {
     this._t = t;
     this.lineUniforms.uTime.value = t;

@@ -90,19 +90,21 @@ const worldGroup = new THREE.Group();
 scene.add(skyGroup, worldGroup);
 
 // ---------------------------------------------------------------- universe
+// ---- THE COSMIC WEB hologram (between the first two worlds, high above the corridor)
+const webCenter = midpoint(collection.zones[0].center, collection.zones[1].center, 1.15, 120);
+const cosmicWeb = new CosmicWeb(worldGroup, webCenter);
+
 const zones = new ColorZones(collection.zones);
 const starfield = new Starfield(skyGroup, worldGroup);
 const pathPoints = collection.zones.map(z => z.center);
-const nebula = new Nebula(worldGroup, collection.zones, pathPoints, collection.artworks);
+// the four web memories also deserve their own fog stations
+const memoryStations = cosmicWeb.getMemoryPoints().map(p => ({ position: p, zone: 1 }));
+const nebula = new Nebula(worldGroup, collection.zones, pathPoints, collection.artworks.concat(memoryStations));
 const environment = new Environment(worldGroup, collection);
 const sun = new Sun(skyGroup);
 
 // ---- faraway living galaxies + shell nebulae (the sky's great structures)
 const galaxyFX = new GalaxyFX(worldGroup, collection.zones);
-
-// ---- THE COSMIC WEB hologram (between the first two worlds, high above the corridor)
-const webCenter = midpoint(collection.zones[0].center, collection.zones[1].center, 1.15, 120);
-const cosmicWeb = new CosmicWeb(worldGroup, webCenter);
 
 // ---- THE FLOW OF TIME (river of moments + epoch rings)
 const zoneCenters = collection.zones.map(z => new THREE.Vector3().fromArray(z.center));
@@ -235,11 +237,15 @@ flight.onInteract = () => {
 };
 
 flight.onEscape = () => {
-  if (flight.mode === 'inspect') {
+  if (controlsPanel && !controlsPanel.classList.contains('hidden')) {
+    toggleControls(false);
+  } else if (flight.mode === 'inspect') {
     inspector.close();
   } else if (flight.mode === 'autopilot') {
     flight.cancelAutopilot();
     flight.setMode('flight');
+  } else if (flight.mode === 'tour') {
+    flight.stopTour();
   } else if (flight.mode === 'flight') {
     flight.setMode('menu');
     menu.show();
@@ -272,18 +278,14 @@ window.addEventListener('keydown', (e) => {
   }
 });
 
-// volume button (bottom center) — one press: louder / quieter / mute
+// volume button (bottom bar) — one press: album louder / quieter / mute
 const VOL_LEVELS = [1, 0.6, 0.3, 0];
 let volIdx = parseInt(localStorage.getItem('ibonarium-vol-level') ?? '0', 10);
 if (!(volIdx >= 0 && volIdx < VOL_LEVELS.length)) volIdx = 0;
 function applyVolumeLevel() {
   const v = VOL_LEVELS[volIdx];
   audio.setMusicVolume(0.7 * v);
-  audio.setSfxVolume(0.8 * v);
-  if (v > 0) {
-    if (!audio.musicOn) menu.setMusicLabel(audio.toggleMusic());
-    if (!audio.sfxOn) menu.setSoundLabel(audio.toggleSfx());
-  }
+  if (v > 0 && !audio.musicOn) menu.setMusicLabel(audio.toggleMusic());
   localStorage.setItem('ibonarium-vol-level', String(volIdx));
   const bars = document.getElementById('vol-bars');
   const icon = document.getElementById('vol-icon');
@@ -296,10 +298,46 @@ if (volBtn) {
   volBtn.addEventListener('click', () => {
     volIdx = (volIdx + 1) % VOL_LEVELS.length;
     applyVolumeLevel();
-    hud.toast(VOL_LEVELS[volIdx] === 0 ? 'SOUND OFF' : `VOLUME — ${Math.round(VOL_LEVELS[volIdx] * 100)}%`, 1500);
+    hud.toast(VOL_LEVELS[volIdx] === 0 ? 'ALBUM SILENT' : `ALBUM VOLUME — ${Math.round(VOL_LEVELS[volIdx] * 100)}%`, 1500);
   });
   applyVolumeLevel();
 }
+
+// ---- controls panel (bottom bar) ----
+const controlsPanel = document.getElementById('controls-panel');
+function toggleControls(show) {
+  if (!controlsPanel) return;
+  const open = show ?? controlsPanel.classList.contains('hidden');
+  controlsPanel.classList.toggle('hidden', !open);
+}
+const btnControls = document.getElementById('btn-controls');
+if (btnControls) btnControls.addEventListener('click', () => toggleControls());
+if (controlsPanel) {
+  controlsPanel.querySelector('[data-close]').addEventListener('click', () => toggleControls(false));
+}
+
+// ---- ambient autopilot: slow drift along the grand route, album plays ----
+const tourPts = [
+  new THREE.Vector3().fromArray(collection.spawn.position),
+  ...collection.zones.map(z => new THREE.Vector3(z.center[0], z.center[1] + 70, z.center[2])),
+];
+const tourCurve = new THREE.CatmullRomCurve3(tourPts, true, 'catmullrom', 0.5);
+const apBtn = document.getElementById('btn-autopilot');
+const apLabel = document.getElementById('ap-label');
+function setApLabel(on) {
+  if (apLabel) apLabel.textContent = on ? 'AUTOPILOT ON' : 'AUTOPILOT';
+  if (apBtn) apBtn.classList.toggle('on', on);
+}
+flight.onTourEnd = () => { setApLabel(false); hud.toast('MANUAL CONTROL', 1600); };
+if (apBtn) apBtn.addEventListener('click', () => {
+  if (flight.mode === 'tour') {
+    flight.stopTour();
+  } else if (flight.mode === 'flight') {
+    flight.startTour(tourCurve);
+    setApLabel(true);
+    hud.toast('AUTOPILOT — DRIFTING THROUGH THE UNIVERSE. ANY MOVE RETURNS CONTROL.', 5200);
+  }
+});
 
 inspector.onModeChange = (open) => {
   if (!open) {
