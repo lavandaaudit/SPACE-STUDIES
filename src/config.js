@@ -1,7 +1,7 @@
 // IBONARIUM — global configuration
 export const CONFIG = {
   camera: { fov: 72, near: 0.1, far: 12000 },
-  fog: { density: 0.00145 },
+  fog: { density: 0.00105 },
   flight: {
     accel: 78,
     damping: 2.55,
@@ -21,11 +21,11 @@ export const CONFIG = {
     interactDistance: 26,   // [E] inspect radius
   },
   inspector: {
-    tweenDuration: 1.7,
+    tweenDuration: 2.3,
     minZoomFactor: 0.42,    // closest dolly (fraction of fit distance)
     maxZoomFactor: 1.75,
   },
-  autopilot: { duration: 2.8 },
+  autopilot: { duration: 3.4 },
   sun: {
     distance: 5600,
     radius: 300,
@@ -34,8 +34,8 @@ export const CONFIG = {
   livingText: {
     formDistance: 165,
     dissolveDistance: 205,
-    formDuration: 2.1,
-    dissolveDuration: 2.4,
+    formDuration: 3.2,      // slower, dreamier dissolves
+    dissolveDuration: 3.6,
   },
   messages: [
     'HELLO, TRAVELER.',

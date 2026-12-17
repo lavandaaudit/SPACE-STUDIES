@@ -40,6 +40,43 @@ function glowSprite() {
   return new THREE.CanvasTexture(c);
 }
 
+/* ------- holographic artwork shader: semi-transparent, glitches,
+           scanlines, chromatic split — every work is a living hologram ------- */
+const HOLO_VERT = /* glsl */`
+varying vec2 vUv;
+void main() {
+  vUv = uv;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+}`;
+
+const HOLO_FRAG = /* glsl */`
+uniform sampler2D uMap;
+uniform float uTime;
+uniform float uOpacity;
+uniform float uBright;
+uniform float uGlitch;
+varying vec2 vUv;
+float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+void main() {
+  vec2 uv = vUv;
+  // holographic scan-row jitter
+  uv.x += sin(uv.y * 70.0 + uTime * 1.6) * 0.0011;
+  // rare torn rows — the hologram constantly fails a little
+  float row = floor(vUv.y * 42.0);
+  float kick = step(0.972 - uGlitch * 0.2, hash(vec2(row, floor(uTime * 6.0))));
+  uv.x += kick * (hash(vec2(floor(uTime * 6.0), row)) - 0.5) * 0.06;
+  vec3 col;
+  col.r = texture2D(uMap, uv + vec2(0.0018, 0.0)).r;
+  col.g = texture2D(uMap, uv).g;
+  col.b = texture2D(uMap, uv - vec2(0.0018, 0.0)).b;
+  float scan = 0.88 + 0.12 * sin(vUv.y * 190.0 + uTime * 5.0);
+  float roll = smoothstep(0.0, 0.3, fract(vUv.y * 0.5 - uTime * 0.05)) * 0.12;
+  float flick = 0.93 + 0.07 * hash(vec2(floor(uTime * 22.0), 3.7));
+  col = col * scan * flick * uBright + vec3(0.6, 0.85, 1.0) * roll * 0.35;
+  col += kick * vec3(0.4, 0.2, 0.9) * 0.4;
+  gl_FragColor = vec4(col, uOpacity);
+}`;
+
 /* ------- nebula aura shader (the gas the canvas is embedded in) ------- */
 const AURA_VERT = /* glsl */`
 attribute vec2 aQuad; // x: pattern seed, y: tint mix
@@ -77,11 +114,11 @@ float fbm(vec2 p) {
 
 void main() {
   float seed = uSeed + vQuad.x * 7.31;
-  float ang = seed * 6.2831 + uTime * 0.02 * (seed - 0.5) * 2.4;
+  float ang = seed * 6.2831 + uTime * 0.012 * (seed - 0.5) * 2.4;
   vec2 c = vUv - 0.5;
   vec2 ru = vec2(c.x * cos(ang) - c.y * sin(ang), c.x * sin(ang) + c.y * cos(ang)) + 0.5;
   float n = fbm(ru * 3.1 + seed * 17.0);
-  n = 0.55 * n + 0.45 * fbm(ru * 6.9 + seed * 31.0 + uTime * 0.01);
+  n = 0.55 * n + 0.45 * fbm(ru * 6.9 + seed * 31.0 + uTime * 0.006);
   float d = length(vUv - 0.5) * 2.0;
   float fall = smoothstep(1.0, 0.15, d);
   float body = smoothstep(0.26, 0.8, n) * fall;
@@ -152,10 +189,22 @@ export class Painting {
     this.inner = new THREE.Group();
     this.group.add(this.inner);
 
-    /* ---- the artwork itself ---- */
+    /* ---- the artwork itself — a semi-transparent hologram ---- */
     const placeholder = placeholderTexture();
-    this.canvasMat = new THREE.MeshBasicMaterial({ map: placeholder, toneMapped: false });
+    this.canvasUniforms = {
+      uMap: { value: placeholder },
+      uTime: { value: 0 },
+      uOpacity: { value: 0.74 },
+      uBright: { value: 1 },
+      uGlitch: { value: 0 },
+    };
+    this.canvasMat = new THREE.ShaderMaterial({
+      uniforms: this.canvasUniforms,
+      vertexShader: HOLO_VERT, fragmentShader: HOLO_FRAG,
+      transparent: true, depthWrite: false, side: THREE.DoubleSide,
+    });
     this.canvasMesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), this.canvasMat);
+    this.canvasMesh.renderOrder = 1;
     this.inner.add(this.canvasMesh);
 
     /* ---- nebula aura: the gas this canvas is embedded in ---- */
@@ -175,11 +224,12 @@ export class Painting {
       blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
     });
     this._buildAura(w, h);
+    this._buildEdgeClouds(w, h);
 
     /* ---- translucent glass fragments drifting near the canvas ---- */
     this.fragMat = new THREE.MeshBasicMaterial({
       map: placeholder, toneMapped: false, transparent: true,
-      opacity: 0.34, blending: THREE.AdditiveBlending,
+      opacity: 0.2, blending: THREE.AdditiveBlending,
       depthWrite: false, side: THREE.DoubleSide, fog: false,
     });
     this.fragments = [];
@@ -239,9 +289,42 @@ export class Painting {
     }
   }
 
+  /* dense fog pinned to the frame edges and corners: the artwork looks like
+     it is being born out of the cloud — all borders sink into the nebula */
+  _buildEdgeClouds(w, h) {
+    const rnd = mulberry(Math.round((this.data.position[1] + this.data.position[2]) * 57) | 0);
+    const span = Math.max(w, h);
+    const spots = [];
+    // 4 corners — the biggest cushions
+    for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
+      spots.push({
+        x: sx * w * 0.46, y: sy * h * 0.47,
+        z: 0.6 + rnd() * 1.6,
+        sx: span * (0.62 + rnd() * 0.3),
+        sy: span * (0.55 + rnd() * 0.3),
+        rz: rnd() * Math.PI, seed: rnd(), tint: rnd(),
+      });
+    }
+    // 4 edge stripes — hugging the rims
+    spots.push({ x: 0, y: h * 0.52, z: 0.4 + rnd(), sx: w * 0.8, sy: span * 0.3, rz: 0, seed: rnd(), tint: rnd() });
+    spots.push({ x: 0, y: -h * 0.52, z: 0.4 + rnd(), sx: w * 0.8, sy: span * 0.3, rz: 0, seed: rnd(), tint: rnd() });
+    spots.push({ x: w * 0.52, y: 0, z: 0.4 + rnd(), sx: span * 0.3, sy: h * 0.8, rz: 0, seed: rnd(), tint: rnd() });
+    spots.push({ x: -w * 0.52, y: 0, z: 0.4 + rnd(), sx: span * 0.3, sy: h * 0.8, rz: 0, seed: rnd(), tint: rnd() });
+    this.edgeQuads = [];
+    for (const s of spots) {
+      const m = new THREE.Mesh(this._quadGeo(s.seed, s.tint), this.auraMat);
+      m.position.set(s.x, s.y, s.z);
+      m.scale.set(s.sx, s.sy, 1);
+      m.rotation.z = s.rz;
+      m.renderOrder = 4;
+      this.inner.add(m);
+      this.edgeQuads.push(m);
+    }
+  }
+
   _buildFragments(w, h) {
     const rnd = mulberry(Math.round(this.data.position[1] * 77) | 0);
-    const n = 3 + Math.floor(rnd() * 4);
+    const n = 2 + Math.floor(rnd() * 2);
     for (let i = 0; i < n; i++) {
       const fw = w * (0.07 + rnd() * 0.13);
       const fh = fw * (0.55 + rnd() * 0.9);
@@ -315,9 +398,8 @@ export class Painting {
       loader.load(this.data.filename, (tex) => {
         tex.colorSpace = THREE.SRGBColorSpace;
         tex.anisotropy = Math.min(8, this._maxAniso);
-        this.canvasMat.map = tex;
+        this.canvasUniforms.uMap.value = tex;
         this.fragMat.map = tex;
-        this.canvasMat.needsUpdate = true;
         this.fragMat.needsUpdate = true;
         this.loaded = true;
       }, undefined, () => { this._loading = false; });
@@ -336,9 +418,8 @@ export class Painting {
       tex.minFilter = THREE.LinearFilter;
       tex.magFilter = THREE.LinearFilter;
       tex.generateMipmaps = false;
-      this.canvasMat.map = tex;
+      this.canvasUniforms.uMap.value = tex;
       this.fragMat.map = tex;
-      this.canvasMat.needsUpdate = true;
       this.fragMat.needsUpdate = true;
       this.loaded = true;
     }
@@ -405,7 +486,7 @@ export class Painting {
       }
       case 'pulse': {
         const b = 0.82 + 0.18 * (0.5 + 0.5 * Math.sin(t * 0.85));
-        this.canvasMat.color.setScalar(b);
+        this.canvasUniforms.uBright.value = b;
         boost *= 1.15;
         break;
       }

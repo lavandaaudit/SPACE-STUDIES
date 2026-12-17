@@ -41,7 +41,8 @@ void main() {
 
   col = col * scan * flicker * (0.55 + 0.45 * uActive);
   col += uTint * (roll + rim * (0.55 + 0.25 * sin(uTime * 3.0)));
-  float a = (0.62 + 0.38 * uActive) * edge + rim * 0.85;
+  // semi-transparent hologram: the memory never hides the stars behind it
+  float a = ((0.62 + 0.38 * uActive) * edge + rim * 0.85) * 0.55;
   gl_FragColor = vec4(col, a);
 }`;
 
@@ -60,13 +61,18 @@ const LINE_FRAG = /* glsl */`
 uniform float uTime;
 uniform vec3 uColor;
 uniform float uBoost;
+uniform float uGrow;
 varying float vT;
 varying float vSeed;
 void main() {
   // luminous packets travelling along every thread
   float packet = fract(vT * 2.6 + uTime * (0.11 + vSeed * 0.14) + vSeed * 7.0);
   float pulse = smoothstep(0.12, 0.0, abs(packet - 0.5) * 0.5);
-  float a = (0.16 + pulse * 0.85) * uBoost;
+  // the web is alive: threads keep growing out and pulling back
+  float grow = smoothstep(vT + 0.04, vT - 0.04, uGrow);
+  // nervous flicker of every filament
+  float fl = 0.55 + 0.45 * sin(uTime * (2.2 + vSeed * 5.0) + vSeed * 90.0);
+  float a = (0.10 + pulse * 0.7) * uBoost * grow * fl;
   gl_FragColor = vec4(uColor * (0.6 + pulse * 1.2), a);
 }`;
 
@@ -78,15 +84,21 @@ varying float vA;
 varying float vSeed;
 void main() {
   vSeed = aSeed;
+  // the nodes crawl slowly — the web never stands still
+  vec3 p = position;
+  p.x += sin(uTime * 0.06 + aSeed * 30.0) * 7.0;
+  p.y += cos(uTime * 0.05 + aSeed * 50.0) * 7.0;
+  p.z += sin(uTime * 0.04 + aSeed * 70.0) * 7.0;
   float tw = sin(uTime * (0.6 + aSeed * 1.4) + aSeed * 40.0) * 0.5 + 0.5;
-  vA = 0.35 + tw * 0.65;
-  vec4 mv = modelViewMatrix * vec4(position, 1.0);
+  vA = 0.22 + tw * 0.55;
+  vec4 mv = modelViewMatrix * vec4(p, 1.0);
   gl_Position = projectionMatrix * mv;
   gl_PointSize = (5.0 + aSeed * 9.0) * uPR * (120.0 / max(1.0, -mv.z));
 }`;
 
 const NODE_FRAG = /* glsl */`
 uniform vec3 uColor;
+uniform float uGrow;
 varying float vA;
 varying float vSeed;
 void main() {
@@ -94,7 +106,8 @@ void main() {
   float d = length(c);
   float core = smoothstep(0.18, 0.02, d);
   float halo = smoothstep(0.5, 0.08, d) * vA;
-  gl_FragColor = vec4(uColor + vec3(0.6) * core, halo + core);
+  float grow = smoothstep(vSeed + 0.05, vSeed - 0.05, uGrow);
+  gl_FragColor = vec4(uColor + vec3(0.6) * core, (halo + core) * grow);
 }`;
 
 function videoTexture(src) {
@@ -208,6 +221,7 @@ export class CosmicWeb {
       uTime: { value: 0 },
       uColor: { value: new THREE.Color('#8fd4ff') },
       uBoost: { value: 1 },
+      uGrow: { value: 1 },
     };
     this.lines = new THREE.LineSegments(lg, new THREE.ShaderMaterial({
       uniforms: this.lineUniforms,
@@ -228,6 +242,7 @@ export class CosmicWeb {
       uTime: { value: 0 },
       uColor: { value: new THREE.Color('#bfe6ff') },
       uPR: { value: Math.min(window.devicePixelRatio, 2) },
+      uGrow: { value: 1 },
     };
     this.nodesMesh = new THREE.Points(ng, new THREE.ShaderMaterial({
       uniforms: this.nodeUniforms,
@@ -357,8 +372,14 @@ export class CosmicWeb {
     this._t = t;
     this.lineUniforms.uTime.value = t;
     this.nodeUniforms.uTime.value = t;
-    this.heart.material.opacity = 0.7 + 0.2 * Math.sin(t * 0.7);
+    // growth breathing: the web keeps reaching out somewhere, then pulls back
+    const grow = (Math.sin(t * 0.045) * 0.5 + 0.5) * 1.3 - 0.12;
+    const g = Math.max(0, Math.min(1.18, grow));
+    this.lineUniforms.uGrow.value = g;
+    this.nodeUniforms.uGrow.value = g;
+    this.heart.material.opacity = 0.42 + 0.16 * Math.sin(t * 0.7);
     this.group.rotation.y = Math.sin(t * 0.02) * 0.06;
+    this.group.position.y = Math.sin(t * 0.035) * 10;
     for (const c of this.memoryItems) c.update(t, dt);
   }
 }

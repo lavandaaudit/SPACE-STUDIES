@@ -124,25 +124,25 @@ kbd {
 #hints { position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); display: flex; gap: 22px; font-family: var(--mono); font-size: 8.5px; letter-spacing: 2px; color: rgba(239,230,216,.4); white-space: nowrap; }
 #hints b { color: rgba(239,230,216,.75); font-weight: 400; }
 
-/* ==================== MENU AUDIO (2 channels with sliders) ==================== */
-.menu-audio {
-  margin-top: 18px; display: flex; flex-direction: column; gap: 8px; width: 250px;
-  padding: 14px 18px; border: 1px solid rgba(239,230,216,.14); background: rgba(0,0,0,.3);
+/* ==================== VOLUME BUTTON (bottom center, one press cycles) ==================== */
+#vol-btn {
+  position: absolute; left: 50%; bottom: 46px; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 16px; pointer-events: auto;
+  background: rgba(4,4,8,.6); border: 1px solid rgba(239,230,216,.2);
+  border-radius: 999px; backdrop-filter: blur(6px);
+  color: var(--ink-dim); font-size: 15px; line-height: 1;
+  transition: opacity .5s, border-color .3s, color .3s;
 }
-.vol-row { display: flex; align-items: center; gap: 12px; }
-.vol-name { font-family: var(--mono); font-size: 8.5px; letter-spacing: 3px; color: var(--ink-dim); width: 52px; }
-input[type="range"] {
-  -webkit-appearance: none; appearance: none; flex: 1; height: 2px; background: rgba(239,230,216,.22);
-  outline: none; cursor: pointer;
-}
-input[type="range"]::-webkit-slider-thumb {
-  -webkit-appearance: none; appearance: none; width: 11px; height: 11px; border-radius: 50%;
-  background: var(--accent); box-shadow: 0 0 10px var(--accent); border: none;
-}
-input[type="range"]::-moz-range-thumb {
-  width: 11px; height: 11px; border-radius: 50%; background: var(--accent);
-  box-shadow: 0 0 10px var(--accent); border: none;
-}
+#vol-btn:hover { border-color: rgba(239,230,216,.45); color: var(--ink); }
+#vol-icon { font-size: 15px; }
+#vol-bars { display: flex; align-items: flex-end; gap: 3px; height: 15px; }
+#vol-bars i { display: block; width: 3px; border-radius: 1px; background: rgba(239,230,216,.18); }
+#vol-bars i:nth-child(1) { height: 5px; }
+#vol-bars i:nth-child(2) { height: 8px; }
+#vol-bars i:nth-child(3) { height: 11px; }
+#vol-bars i:nth-child(4) { height: 15px; }
+#vol-bars i.lit { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
 .menu-item.off { opacity: .45; }
 
 /* ==================== HUD QUEST TRACKER ==================== */
@@ -165,23 +165,6 @@ input[type="range"]::-moz-range-thumb {
   0%, 100% { transform: scale(1); }
   50% { transform: scale(1.12); text-shadow: 0 0 22px var(--accent); }
 }
-
-/* ==================== HUD AUDIO WIDGET ==================== */
-#audio-widget {
-  position: absolute; top: 76px; right: 30px; display: flex; flex-direction: column; gap: 9px;
-  width: 150px; padding: 12px 14px; pointer-events: auto;
-  background: rgba(4,4,8,.55); border: 1px solid rgba(239,230,216,.16); backdrop-filter: blur(6px);
-  transition: opacity .5s, border-color .5s;
-}
-#audio-widget:hover { border-color: rgba(239,230,216,.4); }
-.aw-row { display: flex; align-items: center; gap: 10px; }
-.aw-row button {
-  font-size: 12px; line-height: 1; width: 20px; color: var(--ink-dim); padding: 2px 0;
-  transition: color .3s;
-}
-.aw-row button:hover { color: var(--ink); }
-#audio-widget.music-off .aw-row:first-child { opacity: .45; }
-#audio-widget.sfx-off .aw-row:last-child { opacity: .45; }
 
 /* ==================== INSPECTOR IMAGE (hologram memories) ==================== */
 #insp-img {
@@ -273,9 +256,9 @@ input[type="range"]::-moz-range-thumb {
   #insp-nav { right: 22px; bottom: 84px; }
   #insp-close { top: 18px; right: 20px; }
   #quest { top: 50px; left: 20px; font-size: 8px; }
-  #audio-widget { top: 64px; right: 18px; width: 128px; }
+  #vol-btn { bottom: 56px; }
+  #hints { gap: 12px; flex-wrap: wrap; justify-content: center; white-space: normal; max-width: 92vw; }
   #insp-img { width: 150px; }
-  .menu-audio { width: 230px; }
 }
 
 /* hidden YouTube radio iframe — visible enough to keep playing */

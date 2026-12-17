@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 
 // THE FLOW OF TIME — a luminous river of moments running along the journey
-// between the six worlds, and three great clock-rings marking the epochs.
+// between the worlds.
 
 const RIVER_VERT = /* glsl */`
 attribute float aSize;
@@ -29,34 +29,6 @@ void main() {
   float core = smoothstep(0.16, 0.02, d);
   float a = (smoothstep(0.5, 0.08, d) * vA + core) * 0.9;
   gl_FragColor = vec4(uColor * (0.7 + core * 1.4), a);
-}`;
-
-const RING_VERT = /* glsl */`
-varying vec2 vUv;
-void main() {
-  vUv = uv;
-  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-}`;
-
-const RING_FRAG = /* glsl */`
-uniform float uTime;
-uniform vec3 uColor;
-uniform float uDir;
-varying vec2 vUv;
-void main() {
-  vec2 c = vUv - 0.5;
-  float r = length(c) * 2.0;
-  float ang = atan(c.y, c.x);
-  // tick marks: minutes every 6deg, hours every 90deg
-  float minute = smoothstep(0.985, 1.0, cos(floor((ang / 6.2831 * 60.0) + uTime * uDir * 0.5) / 60.0 * 6.2831) * 0.5 + 0.5);
-  float ticks = smoothstep(0.86, 0.94, r) * smoothstep(1.0, 0.965, r);
-  float mark = step(0.72, fract(ang / 6.2831 * 60.0)) * ticks;
-  float hour = step(0.99, cos(floor(ang / 6.2831 * 4.0 + uTime * uDir * 0.12) / 4.0 * 6.2831) * 0.5 + 0.5) * ticks;
-  float band = smoothstep(0.0, 0.06, r) * smoothstep(1.0, 0.8, r);
-  float swirl = 0.5 + 0.5 * sin(ang * 12.0 + uTime * uDir * 0.9 - r * 6.0);
-  float a = band * (0.10 + swirl * 0.14) + mark * 0.5 + hour * 0.8;
-  a *= smoothstep(1.0, 0.92, r);
-  gl_FragColor = vec4(uColor * (0.8 + swirl * 0.5), a);
 }`;
 
 export class TimeFlow {
@@ -107,28 +79,6 @@ export class TimeFlow {
     }));
     this.river.frustumCulled = false;
     this.group.add(this.river);
-
-    /* ---- clock rings at three epochs ---- */
-    this.rings = [];
-    [0.18, 0.5, 0.82].forEach((tt, i) => {
-      const p = this.curve.getPointAt(tt);
-      const tan = this.curve.getTangentAt(tt).normalize();
-      const geo = new THREE.PlaneGeometry(130, 130);
-      const uniforms = {
-        uTime: { value: 0 },
-        uColor: { value: new THREE.Color(i === 0 ? '#ffd9a0' : i === 1 ? '#bfe0ff' : '#e6c8ff') },
-        uDir: { value: i % 2 === 0 ? 1 : -1 },
-      };
-      const ring = new THREE.Mesh(geo, new THREE.ShaderMaterial({
-        uniforms,
-        vertexShader: RING_VERT, fragmentShader: RING_FRAG,
-        transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
-      }));
-      ring.position.copy(p);
-      ring.lookAt(p.clone().add(tan));
-      this.group.add(ring);
-      this.rings.push({ ring, uniforms });
-    });
   }
 
   _tmp = new THREE.Vector3();
@@ -158,6 +108,5 @@ export class TimeFlow {
       arr[i * 3 + 2] = p.z + Math.sin(f.offA + t * 0.05) * f.offR;
     }
     pos.needsUpdate = true;
-    for (const r of this.rings) r.uniforms.uTime.value = t;
   }
 }

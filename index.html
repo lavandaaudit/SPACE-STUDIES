@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <title>IBONARIUM ART GALLERY — Interactive Cosmic Art Universe</title>
-<meta name="description" content="An immersive 3D art gallery in outer space. Fly between floating oil paintings and living video canvases across six ever-changing cosmic worlds." />
+<meta name="description" content="An immersive 3D art gallery in outer space. Fly between floating holographic paintings and living video canvases across nine ever-changing cosmic worlds." />
 <link rel="icon" type="image/png" href="./assets/logo-badge.png" />
 <meta property="og:title" content="IBONARIUM ART GALLERY" />
 <meta property="og:description" content="Fly through a surreal universe of floating paintings. Six worlds, one endless sky." />
@@ -55,16 +55,6 @@
       <button class="menu-item" id="m-about"><span class="mi-num">03</span><span class="mi-label">ABOUT</span></button>
       <button class="menu-item" id="m-music"><span class="mi-num">04</span><span class="mi-label">MUSIC ON</span></button>
       <button class="menu-item" id="m-sound"><span class="mi-num">05</span><span class="mi-label">SOUND ON</span></button>
-      <div class="menu-audio">
-        <label class="vol-row">
-          <span class="vol-name">MUSIC</span>
-          <input type="range" id="m-music-vol" min="0" max="1" step="0.01" value="0.7" />
-        </label>
-        <label class="vol-row">
-          <span class="vol-name">SOUND</span>
-          <input type="range" id="m-sound-vol" min="0" max="1" step="0.01" value="0.8" />
-        </label>
-      </div>
     </nav>
     <div class="menu-foot">
       <span>WASD MOVE &nbsp;&middot;&nbsp; MOUSE LOOK &nbsp;&middot;&nbsp; E INSPECT &nbsp;&middot;&nbsp; SPACE / SHIFT UP-DOWN &nbsp;&middot;&nbsp; WHEEL SPEED &nbsp;&middot;&nbsp; M MUSIC &nbsp;&middot;&nbsp; N SOUND</span>
@@ -84,16 +74,10 @@
   <div id="solar">SOLAR ACTIVITY &mdash; SYNCING&hellip;</div>
   <div id="speed"></div>
   <div id="quest"><span id="quest-galaxy">GALAXY I</span><span id="quest-keys">STAR KEYS <b>0 / 6</b></span></div>
-  <div id="audio-widget">
-    <div class="aw-row">
-      <button id="a-music-btn" title="music on/off">&#9834;</button>
-      <input type="range" id="a-music-vol" min="0" max="1" step="0.01" value="0.7" />
-    </div>
-    <div class="aw-row">
-      <button id="a-sound-btn" title="sound on/off">&#128266;</button>
-      <input type="range" id="a-sound-vol" min="0" max="1" step="0.01" value="0.8" />
-    </div>
-  </div>
+  <button id="vol-btn" title="VOLUME — press: louder / quieter / mute">
+    <span id="vol-icon">&#128266;</span>
+    <span id="vol-bars"><i></i><i></i><i></i><i></i></span>
+  </button>
   <div id="hints">
     <span><b>W A S D</b> MOVE</span><span><b>MOUSE</b> LOOK</span><span><b>E</b> INSPECT</span><span><b>SPACE</b> UP</span><span><b>SHIFT</b> DOWN</span><span><b>WHEEL</b> SPEED</span><span><b>M</b> MUSIC</span><span><b>N</b> SOUND</span>
   </div>
@@ -122,8 +106,8 @@
       <p><b>IBONARIUM ART GALLERY</b> is not a building. It is a corner of the universe where painting escaped the wall.</p>
       <p>Every canvas hangs inside its own living nebula — glowing gas, drifting glass fragments and rim stars, each painting breathing with a different rhythm. The Cosmic Web hologram between the worlds replays video memories: the films play on their own, and only when you press <b>E</b> do they give up their description and the picture they remember.</p>
       <p><b>The story:</b> you are a traveler stranded in an alien galaxy. Six Star Keys sleep inside six paintings — one per world. Claim them all and the Torn Galaxy becomes a gate to the next universe. Fly in, and the search begins again, one galaxy further from home.</p>
-      <p>Fly closer. Every work tolerates attention. The sun watches from far away and is impossible to reach; its flares respond to the real solar activity reported by NOAA. Music wakes the moment you appear in the world — tune it, and the sound of the universe, with the two sliders of the audio panel.</p>
-      <p class="about-meta">48 WORKS &middot; 6 WORLDS &middot; 2 RIFTS &middot; 4 HOLOGRAM MEMORIES &middot; EST. 2026<br/>IBONARIUM COSMO DYNAMICS LAB LIVE</p>
+      <p>Fly closer. Every work tolerates attention. The sun watches from far away and is impossible to reach; its flares respond to the real solar activity reported by NOAA. Music wakes the moment you appear in the world — press the sound button at the bottom edge to make it louder, quieter or silent.</p>
+      <p class="about-meta">48 WORKS &middot; 9 WORLDS &middot; 2 RIFTS &middot; 4 HOLOGRAM MEMORIES &middot; EST. 2026<br/>IBONARIUM COSMO DYNAMICS LAB LIVE</p>
     </div>
   </div>
 </div>

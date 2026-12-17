@@ -3,6 +3,7 @@ import { CONFIG } from './config.js';
 import { ColorZones } from './world/ColorZones.js';
 import { Starfield } from './world/Starfield.js';
 import { Nebula } from './world/Nebula.js';
+import { GalaxyFX } from './world/GalaxyFX.js';
 import { Environment } from './world/Environment.js';
 import { Sun } from './world/Sun.js';
 import { CosmicWeb } from './world/CosmicWeb.js';
@@ -92,9 +93,12 @@ scene.add(skyGroup, worldGroup);
 const zones = new ColorZones(collection.zones);
 const starfield = new Starfield(skyGroup, worldGroup);
 const pathPoints = collection.zones.map(z => z.center);
-const nebula = new Nebula(worldGroup, collection.zones, pathPoints);
+const nebula = new Nebula(worldGroup, collection.zones, pathPoints, collection.artworks);
 const environment = new Environment(worldGroup, collection);
 const sun = new Sun(skyGroup);
+
+// ---- faraway living galaxies + shell nebulae (the sky's great structures)
+const galaxyFX = new GalaxyFX(worldGroup, collection.zones);
 
 // ---- THE COSMIC WEB hologram (between the first two worlds, high above the corridor)
 const webCenter = midpoint(collection.zones[0].center, collection.zones[1].center, 1.15, 120);
@@ -268,18 +272,34 @@ window.addEventListener('keydown', (e) => {
   }
 });
 
-// audio widget (HUD) — mirrors the menu sliders
-function wireAudioWidget() {
-  const mBtn = document.getElementById('a-music-btn');
-  const sBtn = document.getElementById('a-sound-btn');
-  const mVol = document.getElementById('a-music-vol');
-  const sVol = document.getElementById('a-sound-vol');
-  mBtn.addEventListener('click', () => { menu.setMusicLabel(audio.toggleMusic()); });
-  sBtn.addEventListener('click', () => { menu.setSoundLabel(audio.toggleSfx()); });
-  mVol.addEventListener('input', () => audio.setMusicVolume(parseFloat(mVol.value)));
-  sVol.addEventListener('input', () => audio.setSfxVolume(parseFloat(sVol.value)));
+// volume button (bottom center) — one press: louder / quieter / mute
+const VOL_LEVELS = [1, 0.6, 0.3, 0];
+let volIdx = parseInt(localStorage.getItem('ibonarium-vol-level') ?? '0', 10);
+if (!(volIdx >= 0 && volIdx < VOL_LEVELS.length)) volIdx = 0;
+function applyVolumeLevel() {
+  const v = VOL_LEVELS[volIdx];
+  audio.setMusicVolume(0.7 * v);
+  audio.setSfxVolume(0.8 * v);
+  if (v > 0) {
+    if (!audio.musicOn) menu.setMusicLabel(audio.toggleMusic());
+    if (!audio.sfxOn) menu.setSoundLabel(audio.toggleSfx());
+  }
+  localStorage.setItem('ibonarium-vol-level', String(volIdx));
+  const bars = document.getElementById('vol-bars');
+  const icon = document.getElementById('vol-icon');
+  const lit = [4, 3, 2, 0][volIdx];
+  if (bars) [...bars.children].forEach((b, i) => b.classList.toggle('lit', i < lit));
+  if (icon) icon.innerHTML = v === 0 ? '&#128263;' : '&#128266;';
 }
-wireAudioWidget();
+const volBtn = document.getElementById('vol-btn');
+if (volBtn) {
+  volBtn.addEventListener('click', () => {
+    volIdx = (volIdx + 1) % VOL_LEVELS.length;
+    applyVolumeLevel();
+    hud.toast(VOL_LEVELS[volIdx] === 0 ? 'SOUND OFF' : `VOLUME — ${Math.round(VOL_LEVELS[volIdx] * 100)}%`, 1500);
+  });
+  applyVolumeLevel();
+}
 
 inspector.onModeChange = (open) => {
   if (!open) {
@@ -374,6 +394,7 @@ function animate() {
   // world updates
   starfield.update(elapsed, dt, palette);
   nebula.update(elapsed, dt, camera.position);
+  galaxyFX.update(elapsed, dt);
   environment.update(elapsed, dt, palette);
   sun.update(dt, elapsed, camera.position);
   cosmicWeb.update(elapsed, dt);

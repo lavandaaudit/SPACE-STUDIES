@@ -50,23 +50,23 @@ float fbm(vec2 p) {
 }
 
 void main() {
-  // rotate uv slowly for a living cloud
-  float ang = vSeed * 6.2831 + uTime * 0.012 * (vSeed - 0.5) * 2.0;
+  // rotate uv slowly for a living cloud (very slow — the gas barely crawls)
+  float ang = vSeed * 6.2831 + uTime * 0.006 * (vSeed - 0.5) * 2.0;
   vec2 c = vUv - 0.5;
   vec2 ru = vec2(c.x * cos(ang) - c.y * sin(ang), c.x * sin(ang) + c.y * cos(ang)) + 0.5;
   float n = fbm(ru * 3.4 + vSeed * 17.0);
-  n = 0.55 * n + 0.45 * fbm(ru * 7.7 + vSeed * 31.0 + uTime * 0.008);
+  n = 0.55 * n + 0.45 * fbm(ru * 7.7 + vSeed * 31.0 + uTime * 0.004);
   float d = length(vUv - 0.5) * 2.0;
   float fall = smoothstep(1.0, 0.12, d);
   float body = smoothstep(0.24, 0.78, n) * fall;
   float core = smoothstep(0.62, 0.95, n) * fall;
-  vec3 col = vColor * (0.55 + body * 0.9) + vec3(1.0, 0.97, 0.9) * core * 0.35;
+  vec3 col = vColor * (0.6 + body * 1.0) + vec3(1.0, 0.97, 0.9) * core * 0.38;
   float a = body * uBoost * vNear;
   gl_FragColor = vec4(col, a);
 }`;
 
 export class Nebula {
-  constructor(parent, zones, pathPoints) {
+  constructor(parent, zones, pathPoints, artworks = []) {
     const instances = [];
     // normalize: raw collection zones -> {center, colors}
     const Z = zones.map(z => ({
@@ -74,16 +74,41 @@ export class Nebula {
       nebA: z.palette.nebA,
       nebB: z.palette.nebB,
     }));
-    // clusters around every zone — twice the size, twice the drama
+    // clusters around every zone — big, saturated, twice the drama
     for (const z of Z) {
-      const n = 20;
+      const n = 26;
       for (let i = 0; i < n; i++) {
         const a = Math.random() * Math.PI * 2;
-        const r = 110 + Math.random() * 560;
+        const r = 150 + Math.random() * 800;
         instances.push({
-          p: [z.center.x + Math.cos(a) * r, z.center.y + (Math.random() - 0.5) * 420, z.center.z + Math.sin(a) * r],
+          p: [z.center.x + Math.cos(a) * r, z.center.y + (Math.random() - 0.5) * 560, z.center.z + Math.sin(a) * r],
           colorA: z.nebA, colorB: z.nebB,
-          size: 360 + Math.random() * 680,
+          size: 420 + Math.random() * 820,
+          seed: Math.random(),
+        });
+      }
+    }
+    // dense small clouds hugging every artwork station — the frames sit IN gas,
+    // edges and corners of each work sink into the cloud
+    for (const a of artworks) {
+      const ap = a.position;
+      const pal = Z[a.zone % Z.length] || Z[0];
+      for (let i = 0; i < 7; i++) {
+        const a2 = Math.random() * Math.PI * 2;
+        const r2 = 26 + Math.random() * 60;
+        instances.push({
+          p: [ap[0] + Math.cos(a2) * r2, ap[1] + (Math.random() - 0.5) * 46, ap[2] + Math.sin(a2) * r2],
+          colorA: pal.nebA, colorB: pal.nebB,
+          size: 120 + Math.random() * 210,
+          seed: Math.random(),
+        });
+      }
+      // a couple of close veils right across the frame edges
+      for (let i = 0; i < 3; i++) {
+        instances.push({
+          p: [ap[0] + (Math.random() - 0.5) * 70, ap[1] + (Math.random() - 0.5) * 40, ap[2] + (Math.random() - 0.5) * 30],
+          colorA: pal.nebA, colorB: pal.nebB,
+          size: 200 + Math.random() * 260,
           seed: Math.random(),
         });
       }
@@ -93,10 +118,10 @@ export class Nebula {
       const p = pathPoints[i];
       for (let k = 0; k < 4; k++) {
         instances.push({
-          p: [p[0] + (Math.random() - 0.5) * 900, p[1] + (Math.random() - 0.5) * 460, p[2] + (Math.random() - 0.5) * 900],
+          p: [p[0] + (Math.random() - 0.5) * 1100, p[1] + (Math.random() - 0.5) * 560, p[2] + (Math.random() - 0.5) * 1100],
           colorA: Z[i % Z.length].nebA,
           colorB: Z[i % Z.length].nebB,
-          size: 300 + Math.random() * 520,
+          size: 340 + Math.random() * 620,
           seed: Math.random(),
         });
       }
@@ -116,7 +141,7 @@ export class Nebula {
     instances.forEach((inst, i) => {
       cA.set(inst.colorA); cB.set(inst.colorB);
       cA.lerp(cB, Math.random() * 0.85);
-      cA.offsetHSL((Math.random() - 0.5) * 0.04, 0, (Math.random() - 0.5) * 0.12);
+      cA.offsetHSL((Math.random() - 0.5) * 0.04, 0.16, (Math.random() - 0.5) * 0.12); // saturated, alive
       colors.set([cA.r, cA.g, cA.b], i * 3);
       seeds[i] = inst.seed;
       sizes[i] = inst.size;

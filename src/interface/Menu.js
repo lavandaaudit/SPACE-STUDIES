@@ -10,8 +10,6 @@ export class Menu {
       aboutBtn: document.getElementById('m-about'),
       music: document.getElementById('m-music'),
       sound: document.getElementById('m-sound'),
-      musicVol: document.getElementById('m-music-vol'),
-      soundVol: document.getElementById('m-sound-vol'),
       collection: document.getElementById('collection'),
       about: document.getElementById('about'),
       grid: document.getElementById('collection-grid'),
@@ -44,15 +42,6 @@ export class Menu {
       this.audio.toggleSfx();
       this._syncAudioUI();
     });
-    const bindVol = (input, fn) => {
-      input.addEventListener('input', () => {
-        fn(parseFloat(input.value));
-        this._syncAudioUI();
-      });
-      input.addEventListener('change', () => input.blur());
-    };
-    bindVol(this.el.musicVol, (v) => this.audio.setMusicVolume(v));
-    bindVol(this.el.soundVol, (v) => this.audio.setSfxVolume(v));
 
     for (const modal of [this.el.collection, this.el.about]) {
       modal.querySelector('[data-close]').addEventListener('click', () => this.closeModal(modal));
@@ -71,24 +60,8 @@ export class Menu {
     if (!a) return;
     this.el.music.querySelector('.mi-label').textContent = a.musicOn ? 'MUSIC ON' : 'MUSIC OFF';
     this.el.sound.querySelector('.mi-label').textContent = a.sfxOn ? 'SOUND ON' : 'SOUND OFF';
-    if (document.activeElement !== this.el.musicVol) this.el.musicVol.value = String(a.musicVol);
-    if (document.activeElement !== this.el.soundVol) this.el.soundVol.value = String(a.sfxVol);
     this.el.music.classList.toggle('off', !a.musicOn);
     this.el.sound.classList.toggle('off', !a.sfxOn);
-    // HUD widget mirrors the same state
-    const hMusic = document.getElementById('a-music-vol');
-    const hSound = document.getElementById('a-sound-vol');
-    if (hMusic && document.activeElement !== hMusic) hMusic.value = String(a.musicVol);
-    if (hSound && document.activeElement !== hSound) hSound.value = String(a.sfxVol);
-    const hMusicBtn = document.getElementById('a-music-btn');
-    const hSoundBtn = document.getElementById('a-sound-btn');
-    if (hMusicBtn) hMusicBtn.textContent = a.musicOn ? '♪' : '♪̸';
-    if (hSoundBtn) hSoundBtn.textContent = a.sfxOn ? '🔊' : '🔇';
-    const widget = document.getElementById('audio-widget');
-    if (widget) {
-      widget.classList.toggle('music-off', !a.musicOn);
-      widget.classList.toggle('sfx-off', !a.sfxOn);
-    }
   }
 
   openModal(modal) { modal.classList.remove('hidden'); }

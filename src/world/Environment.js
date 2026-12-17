@@ -46,16 +46,6 @@ function planetTexture(hueA, hueB, banded) {
   });
 }
 
-function ringTexture() {
-  return canvasTexture(256, 32, (ctx, w, h) => {
-    for (let x = 0; x < w; x++) {
-      const a = (Math.sin(x * 0.35) * 0.5 + 0.5) * (Math.sin(x * 0.13) * 0.5 + 0.5);
-      ctx.fillStyle = `rgba(226, 210, 180, ${0.25 + a * 0.55})`;
-      ctx.fillRect(x, 0, 1, h);
-    }
-  });
-}
-
 function glowTex() {
   const c = document.createElement('canvas');
   c.width = c.height = 128;
@@ -84,29 +74,28 @@ export class Environment {
     this.glow = glowTex();
     this.buildPlanets(this.zones);
     this.buildZoneProps(this.zones);
-    this.buildGates(collection);
     this.buildDust(this.zones);
   }
 
-  /* ---------------- planets ---------------- */
+  /* ---------------- planets (only the large ones remain) ---------------- */
   buildPlanets(zones) {
     const approach = zones.map((z, i) => {
       const from = i === 0 ? this.spawn : zones[i - 1].center;
       return z.center.clone().sub(from).normalize();
     });
     const specs = [
-      { zone: 0, r: 88, hueA: 18, hueB: 42, banded: true, ring: true },
-      { zone: 0, r: 26, hueA: 30, hueB: 34, banded: false, ring: false },
-      { zone: 1, r: 62, hueA: 288, hueB: 320, banded: false, ring: false },
-      { zone: 2, r: 48, hueA: 150, hueB: 175, banded: true, ring: false },
-      { zone: 3, r: 74, hueA: 205, hueB: 225, banded: false, ring: true },
-      { zone: 3, r: 22, hueA: 210, hueB: 215, banded: false, ring: false },
-      { zone: 4, r: 56, hueA: 352, hueB: 12, banded: false, ring: false },
-      { zone: 5, r: 40, hueA: 220, hueB: 230, banded: true, ring: false },
+      { zone: 0, r: 104, hueA: 18, hueB: 42, banded: true },
+      { zone: 1, r: 74, hueA: 288, hueB: 320, banded: false },
+      { zone: 3, r: 88, hueA: 205, hueB: 225, banded: false },
+      { zone: 4, r: 66, hueA: 352, hueB: 12, banded: false },
+      { zone: 6, r: 92, hueA: 40, hueB: 55, banded: true },
+      { zone: 7, r: 70, hueA: 190, hueB: 210, banded: false },
+      { zone: 8, r: 76, hueA: 330, hueB: 350, banded: false },
     ];
     const sideCount = {};
     for (const s of specs) {
       const z = zones[s.zone];
+      if (!z) continue;
       const geo = new THREE.SphereGeometry(s.r, 64, 48);
       const tex = planetTexture(s.hueA, s.hueB, s.banded);
       const mat = new THREE.MeshStandardMaterial({
@@ -118,27 +107,15 @@ export class Environment {
       const travel = approach[s.zone];
       const travelAngle = Math.atan2(travel.x, travel.z);
       const a = travelAngle + side * (1.15 + Math.random() * 0.7);
-      const d = 210 + Math.random() * 120;
+      const d = 260 + Math.random() * 130;
       planet.position.set(
         z.center.x + Math.sin(a) * d,
-        z.center.y - 40 - Math.random() * 90,
+        z.center.y - 50 - Math.random() * 90,
         z.center.z + Math.cos(a) * d
       );
       this.group.add(planet);
       this.anim.push({ obj: planet, fn: (t, dt) => { planet.rotation.y += dt * 0.02; } });
 
-      if (s.ring) {
-        const rg = new THREE.RingGeometry(s.r * 1.45, s.r * 2.3, 96);
-        const rm = new THREE.MeshBasicMaterial({
-          map: ringTexture(), transparent: true, opacity: 0.5,
-          side: THREE.DoubleSide, depthWrite: false,
-        });
-        const ring = new THREE.Mesh(rg, rm);
-        ring.rotation.x = Math.PI / 2 + (Math.random() - 0.5) * 0.5;
-        ring.rotation.y = (Math.random() - 0.5) * 0.6;
-        ring.position.copy(planet.position);
-        this.group.add(ring);
-      }
       const halo = new THREE.Sprite(new THREE.SpriteMaterial({
         map: this.glow,
         color: new THREE.Color().setHSL(s.hueA / 360, 0.5, 0.5),
@@ -152,64 +129,24 @@ export class Environment {
 
   /* ---------------- per-zone props ---------------- */
   buildZoneProps(zones) {
-    // ICE: pale moons + ring gate
-    const ice = zones[3];
-    const moonMat = new THREE.MeshStandardMaterial({ color: 0xdfe8f2, roughness: 0.96, metalness: 0 });
-    for (let i = 0; i < 3; i++) {
-      const r = 12 + Math.random() * 22;
-      const moon = new THREE.Mesh(new THREE.SphereGeometry(r, 48, 36), moonMat);
-      const a = (i / 3) * Math.PI * 2 + 1;
-      moon.position.set(ice.center.x + Math.cos(a) * 95, ice.center.y - 24 + i * 14, ice.center.z + Math.sin(a) * 95);
-      this.group.add(moon);
-      this.anim.push({ obj: moon, fn: (t, dt) => { moon.rotation.y += dt * 0.03; } });
-    }
-    const gate = new THREE.Mesh(
-      new THREE.TorusGeometry(66, 1.7, 24, 96),
-      new THREE.MeshPhongMaterial({ color: 0xcfe2ff, emissive: 0x9fc6ff, emissiveIntensity: 0.5, shininess: 60 })
-    );
-    gate.position.set(ice.center.x, ice.center.y + 10, ice.center.z - 105);
-    this.group.add(gate);
-    this.anim.push({ obj: gate, fn: (t) => { gate.rotation.z = t * 0.05; } });
-
-    // WHITE DIMENSION: the pearl sphere
+    // WHITE DIMENSION: the pearl sphere — kept, a little grander
     const white = zones[5];
     const pearl = new THREE.Mesh(
-      new THREE.SphereGeometry(96, 64, 48),
+      new THREE.SphereGeometry(116, 64, 48),
       new THREE.MeshStandardMaterial({
         color: 0xf5f2ea, emissive: 0xcfd8e6, emissiveIntensity: 0.55,
         roughness: 0.35, metalness: 0.1,
       })
     );
-    pearl.position.set(white.center.x - 130, white.center.y + 30, white.center.z - 60);
+    pearl.position.set(white.center.x - 160, white.center.y + 40, white.center.z - 70);
     this.group.add(pearl);
     const pGlow = new THREE.Sprite(new THREE.SpriteMaterial({
       map: this.glow, transparent: true, opacity: 0.4,
       blending: THREE.AdditiveBlending, depthWrite: false, fog: false,
     }));
-    pGlow.scale.setScalar(500);
+    pGlow.scale.setScalar(580);
     pGlow.position.copy(pearl.position);
     this.group.add(pGlow);
-  }
-
-  /* ---------------- portal gates ---------------- */
-  buildGates(collection) {
-    for (const z of collection.zones) {
-      const gate = new THREE.Mesh(
-        new THREE.TorusGeometry(54, 1.1, 16, 96),
-        new THREE.MeshBasicMaterial({
-          color: new THREE.Color(z.palette.accent),
-          transparent: true, opacity: 0.34, blending: THREE.AdditiveBlending,
-          depthWrite: false, fog: false,
-        })
-      );
-      const c = z.center;
-      const spawn = collection.spawn.position;
-      const dir = new THREE.Vector3(spawn[0] - c.x, 0, spawn[2] - c.z).normalize().multiplyScalar(140);
-      gate.position.set(c.x + dir.x, c.y + 26, c.z + dir.z);
-      gate.rotation.y = Math.atan2(-dir.x, -dir.z);
-      this.group.add(gate);
-      this.anim.push({ obj: gate, fn: (t) => { gate.rotation.z = t * 0.07; } });
-    }
   }
 
   /* ---------------- cosmic dust ---------------- */
