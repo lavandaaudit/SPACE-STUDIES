@@ -1,12 +1,16 @@
 // IBONARIUM audio — two independent buses with their own volume:
-//   MUSIC: YouTube cosmic radio (hidden IFrame player) with a seamless
-//          generative synth fallback, starts by itself when the traveler
-//          appears in the world (fired from the ENTER click gesture).
+//   MUSIC: the lavanda space music YouTube channel, played as a hidden
+//          IFrame radio with a seamless generative synth fallback; starts
+//          by itself when the traveler appears in the world (fired from
+//          the ENTER click gesture).
 //   SOUND: chimes, wind, flare rumbles, quest fanfares.
 // No audio files needed; the synth is fully procedural.
 
-const YT_VIDEO_ID = 'ztVV54sPOns';            // Travel the Universe — Space Ambient Music
-const YT_PLAYLIST = 'ztVV54sPOns,gCWaRhNUvfc,-YUYLbjl7Sk'; // loops through three cosmic sets
+// The channel's uploads playlist (UU + channelId) — every new video the
+// channel publishes joins the gallery radio automatically.
+const YT_CHANNEL_ID = 'UCcPrsM4AbMC5uofVu7byX-Q';         // youtube.com/@lavandaspacemusic
+const YT_VIDEO_ID = '_O_j5pPFIRM';                        // fragment III.XIII — first video of the channel
+const YT_UPLOADS_PLAYLIST = 'UU' + YT_CHANNEL_ID.slice(2);
 
 export class AudioManager {
   constructor() {
@@ -159,7 +163,9 @@ export class AudioManager {
           playerVars: {
             autoplay: 0, controls: 0, disablekb: 1, fs: 0,
             modestbranding: 1, playsinline: 1, rel: 0,
-            loop: 1, playlist: YT_PLAYLIST,
+            loop: 1,
+            listType: 'playlist',
+            list: YT_UPLOADS_PLAYLIST,
             origin: window.location.origin,
           },
           events: {

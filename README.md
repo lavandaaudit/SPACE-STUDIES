@@ -2,8 +2,8 @@
 
 An immersive 3D art gallery for GitHub Pages. Not a conventional website — a
 surreal universe where visitors freely fly through outer space and discover
-original oil paintings and living video canvases floating between nebulae,
-ruined colonnades, planets and torn worlds.
+original oil paintings and living video canvases floating inside their own
+living nebulae, among planets, auroras, fractal holograms and the Cosmic Web.
 
 **Stack:** Three.js (r160, vendored) · vanilla ES Modules · WebGL · zero build
 step · zero backend · zero paid APIs. All assets are local.
@@ -92,9 +92,8 @@ All paths are relative, so it also works from a project subpath
   streaks crossing the deep.
 - **2 rifts** — torn worlds ("The Torn Galaxy", "The Carp Rift"), twice the
   original size; a video leaks through the fracture.
-- **Antique marble colonnades** — fluted shafts with entasis, proper bases
-  and capitals, a fallen colossus, a broken arch — all smooth procedural
-  marble, no low-poly.
+- **No solid clutter** — no rocks, no ruins, no columns: the universe is only
+  light, nebulae and transparent video holograms.
 - **The unreachable sun** — flares, solar wind, energy particles, driven by
   **real NOAA space weather** (SSN + Kp, refreshed every 30 minutes).
 - **Living typography** — the story is whispered by particles that assemble
@@ -113,14 +112,18 @@ the galaxy counter (I, II, III…) remembers your jumps.
 
 - The **music wakes by itself** the moment you appear in the world
   (triggered by the ENTER UNIVERSE click, so no autoplay problems).
-- Music source: a hidden **YouTube cosmic radio** (ambient space mixes).
+- Music source: the gallery's own channel — **[lavanda space music]
+  (https://www.youtube.com/@lavandaspacemusic)** — played as a hidden
+  YouTube radio through the channel's uploads playlist, so every new video
+  published on the channel joins the gallery automatically.
   If YouTube is unavailable or blocked, a **generative synth engine** takes
   over seamlessly — pads tuned to each world, sub bass, dreamy bells.
 - **Music** and **sound** are independent buses, each with its own toggle
   (menu items 04 / 05, keys **M** / **N**) and its own **volume slider** —
   in the menu and in the compact HUD audio panel (top right).
-- To change the music, edit `YT_VIDEO_ID` / `YT_PLAYLIST` at the top of
-  `src/audio/AudioManager.js` (use embeddable YouTube videos — test at
+- To point the radio at a different channel or video, edit `YT_CHANNEL_ID` /
+  `YT_VIDEO_ID` at the top of `src/audio/AudioManager.js` (videos must allow
+  embedding — check via
   `https://www.youtube.com/oembed?url=...&format=json`, 401 = embedding off).
 
 ## Editing the collection
@@ -177,13 +180,16 @@ src/
     ColorZones.js           6-zone palette blending
     Starfield.js            far + near star layers
     Nebula.js               instanced procedural nebula clouds
-    Environment.js          planets, ruins, crystals, monoliths, debris,
-                            torn fragments, gates, dust
+    Environment.js          planets, moons, pearl sphere, gates, dust
     Sun.js                  the unreachable space-weather sun
     Rift.js                 torn worlds with video inside
+    CosmicWeb.js            the cosmic web hologram + video memory cells
+    TimeFlow.js             river of moments + epoch clock-rings
+    Fractals.js             animated Julia-set holograms
+    SkyFX.js                aurora curtains + meteors
   flight/FlightController.js  WASD/mouse/touch flight with inertia, autopilot
   gallery/
-    Painting.js             framed canvas / video canvas
+    Painting.js             nebula-canvas artwork (aura, fragments, motes)
     PaintingManager.js      lazy loading, proximity, highlighting
     PaintingInspector.js    inspection camera, zoom, navigation
   typography/LivingText.js  particle typography (dissolve/liquid/warp/scatter)
