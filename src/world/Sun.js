@@ -93,6 +93,12 @@ export class Sun {
     this.core = new THREE.Mesh(coreGeo, coreMat);
     this.group.add(this.core);
 
+    // ---------- the MOON, opposite the sun (reachable only in the sky) ----------
+    // textured sphere with craters; glows softly on its own so the night side
+    // is never a dead black disc
+    this.moon = this._buildMoon(dir.clone().multiplyScalar(-1), cfg.distance);
+    skyGroup.add(this.moon.group);
+
     // ---------- corona sprites ----------
     const tex = glowTexture('rgba(255,244,220,0.95)', 'rgba(255,170,60,0.4)');
     this.coronas = [];
@@ -235,6 +241,71 @@ export class Sun {
     this.onFlare = null; // audio hook
   }
 
+  /* ---------------- the moon ----------------
+     Textured sphere with craters hanging opposite the sun; glows softly
+     on its own (emissive) so the night side is never a dead black disc. */
+  _buildMoon(dir, distance) {
+    const group = new THREE.Group();
+    group.position.copy(dir).multiplyScalar(distance);
+
+    // procedural texture: gray regolith, dark maria, rim-lit craters
+    const c = document.createElement('canvas');
+    c.width = 512; c.height = 256;
+    const x = c.getContext('2d');
+    x.fillStyle = '#b8bcc4';
+    x.fillRect(0, 0, 512, 256);
+    for (let i = 0; i < 26; i++) { // maria
+      const mx = Math.random() * 512, my = Math.random() * 256;
+      const mr = 24 + Math.random() * 62;
+      const g = x.createRadialGradient(mx, my, 0, mx, my, mr);
+      g.addColorStop(0, 'rgba(66,70,80,0.55)');
+      g.addColorStop(1, 'rgba(66,70,80,0)');
+      x.fillStyle = g;
+      x.beginPath(); x.arc(mx, my, mr, 0, Math.PI * 2); x.fill();
+    }
+    for (let i = 0; i < 110; i++) { // craters
+      const cx = Math.random() * 512, cy = Math.random() * 256;
+      const cr = 2 + Math.random() * 12;
+      const g = x.createRadialGradient(cx - cr * 0.25, cy - cr * 0.25, cr * 0.1, cx, cy, cr);
+      g.addColorStop(0, 'rgba(235,238,244,0.85)');  // rim catch light
+      g.addColorStop(0.55, 'rgba(148,152,162,0.5)');
+      g.addColorStop(1, 'rgba(52,55,64,0.75)');     // inner shadow
+      x.fillStyle = g;
+      x.beginPath(); x.arc(cx, cy, cr, 0, Math.PI * 2); x.fill();
+    }
+    for (let i = 0; i < 900; i++) { // fine regolith grain
+      x.fillStyle = `rgba(${Math.random() > 0.5 ? '255,255,255' : '30,32,40'},${(Math.random() * 0.16).toFixed(3)})`;
+      x.fillRect(Math.random() * 512, Math.random() * 256, 1.6, 1.6);
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+
+    const r = 118;
+    const mesh = new THREE.Mesh(
+      new THREE.SphereGeometry(r, 56, 40),
+      new THREE.MeshStandardMaterial({
+        map: tex,
+        // the moon shines on its own — a full moon hanging opposite the sun
+        emissive: 0xd6e0ef, emissiveMap: tex, emissiveIntensity: 0.95,
+        roughness: 1, metalness: 0,
+        fog: false, // it lives in the sky, far beyond the world fog
+      })
+    );
+    mesh.rotation.z = 0.09;
+    group.add(mesh);
+
+    // cold halo so the moon reads as a light in the sky
+    const haloTex = glowTexture('rgba(214,226,255,0.9)', 'rgba(160,180,220,0.25)');
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: haloTex, transparent: true, opacity: 0.55,
+      blending: THREE.AdditiveBlending, depthWrite: false, fog: false,
+    }));
+    halo.scale.setScalar(r * 5.0);
+    group.add(halo);
+
+    return { group, mesh, halo };
+  }
+
   setActivity(factor, storm) {
     this.activity = factor;
     this.storm = !!storm;
@@ -273,6 +344,9 @@ export class Sun {
 
     this.coreUniforms.uTime.value = this.time;
     this.windUniforms.uTime.value = this.time;
+
+    // the moon slowly turns its face
+    if (this.moon) this.moon.mesh.rotation.y += dt * 0.012;
 
     // corona breathing
     for (const c of this.coronas) {

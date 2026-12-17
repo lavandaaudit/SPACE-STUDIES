@@ -387,6 +387,7 @@ loading.set(0.9, 'ALIGNING CONSTELLATIONS');
 loading.finish();
 
 intro.play(() => {
+  if (started) return; // the traveler already entered — don't yank them back to the menu
   flight.setMode('menu');
   menu.show();
   hud.hide();

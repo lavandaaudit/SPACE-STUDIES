@@ -194,6 +194,10 @@ uniform float uTwinkle;
 varying float vA;
 void main() {
   vec3 p = position;
+  // slow vortex: every mote circles the canvas, half clockwise, half against
+  float oa = uTime * (0.05 + aSeed * 0.12) * (aSeed > 0.5 ? 1.0 : -1.0);
+  float ca = cos(oa), sa = sin(oa);
+  p.xz = vec2(p.x * ca - p.z * sa, p.x * sa + p.z * ca);
   p.x += sin(uTime * (0.14 + aSeed * 0.3) + aSeed * 43.0) * (1.4 + aSeed * 2.4);
   p.y += cos(uTime * (0.11 + aSeed * 0.24) + aSeed * 67.0) * (1.4 + aSeed * 2.4);
   p.z += sin(uTime * 0.09 + aSeed * 80.0) * 2.2;
@@ -201,7 +205,7 @@ void main() {
   vA = (0.25 + 0.75 * tw) * uTwinkle;
   vec4 mv = modelViewMatrix * vec4(p, 1.0);
   gl_Position = projectionMatrix * mv;
-  gl_PointSize = (1.3 + aSeed * 2.8) * uPR * (140.0 / max(1.0, -mv.z));
+  gl_PointSize = (1.3 + aSeed * 3.2) * uPR * (140.0 / max(1.0, -mv.z));
 }`;
 
 const MOTE_FRAG = /* glsl */`
@@ -403,21 +407,22 @@ export class Painting {
 
   _buildFragments(w, h) {
     const rnd = mulberry(Math.round(this.data.position[1] * 77) | 0);
-    const n = 2 + Math.floor(rnd() * 2);
+    const n = 4 + Math.floor(rnd() * 3);
     for (let i = 0; i < n; i++) {
-      const fw = w * (0.07 + rnd() * 0.13);
-      const fh = fw * (0.55 + rnd() * 0.9);
+      const fw = w * (0.05 + rnd() * 0.12);
+      const fh = fw * (0.5 + rnd() * 0.9);
       const m = new THREE.Mesh(new THREE.PlaneGeometry(fw, fh), this.fragMat);
       const ang = rnd() * Math.PI * 2;
-      const rad = 0.55 + rnd() * 0.55;
+      const rad = 0.55 + rnd() * 0.65;
       const f = {
         mesh: m,
         angle: ang,
         radius: rad,
-        speed: (0.02 + rnd() * 0.06) * (rnd() > 0.5 ? 1 : -1),
+        speed: (0.02 + rnd() * 0.07) * (rnd() > 0.5 ? 1 : -1),
         bobPhase: rnd() * Math.PI * 2,
         yOff: (rnd() - 0.5) * h * 0.85,
-        zOff: -2 - rnd() * 9,
+        tilt: (rnd() - 0.5) * 0.6,      // inclined orbits -> debris vortex
+        zOff: -2 - rnd() * 11,
         rz: rnd() * Math.PI,
       };
       m.renderOrder = 2;
@@ -432,14 +437,15 @@ export class Painting {
     const rr = f.radius;
     f.mesh.position.set(
       Math.cos(f.angle) * w * 0.5 * rr * 2.05,
-      f.yOff + Math.sin(f.angle * 2.0) * h * 0.12,
-      f.zOff
+      f.yOff + Math.sin(f.angle * 2.0 + f.bobPhase) * h * (0.12 + Math.abs(f.tilt) * 0.5),
+      f.zOff + Math.sin(f.angle) * w * 0.18 * f.tilt
     );
     f.mesh.rotation.z = f.rz + Math.sin(f.angle) * 0.18;
+    f.mesh.rotation.y = f.tilt;
   }
 
   _buildMotes(w, h) {
-    const N = 26;
+    const N = 52;
     const pos = new Float32Array(N * 3);
     const seed = new Float32Array(N);
     const rnd = mulberry(Math.round(this.data.position[0] * 31 + this.data.position[1] * 17) | 0);

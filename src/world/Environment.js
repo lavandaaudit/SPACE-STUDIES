@@ -31,17 +31,58 @@ function noiseFill(ctx, w, h, base, blobs, alpha = 0.5) {
 }
 
 function planetTexture(hueA, hueB, banded) {
-  return canvasTexture(512, 256, (ctx, w, h) => {
+  return canvasTexture(1024, 512, (ctx, w, h) => {
     if (banded) {
+      // gas giant: layered winds with turbulence + a great storm
       for (let y = 0; y < h; y++) {
         const t = y / h;
-        const wave = Math.sin(t * 22 + Math.sin(t * 7) * 2) * 0.5 + 0.5;
-        ctx.fillStyle = `hsl(${hueA + (hueB - hueA) * wave}, ${38 + wave * 22}%, ${16 + wave * 26}%)`;
+        const wave = Math.sin(t * 20 + Math.sin(t * 6.5) * 2.2) * 0.5 + 0.5;
+        const fine = Math.sin(t * 61 + Math.sin(t * 17) * 3) * 0.5 + 0.5;
+        const mix = wave * 0.78 + fine * 0.22;
+        ctx.fillStyle = `hsl(${hueA + (hueB - hueA) * mix}, ${34 + mix * 24}%, ${17 + mix * 27}%)`;
         ctx.fillRect(0, y, w, 1);
       }
-      noiseFill(ctx, w, h, 'rgba(0,0,0,0)', 60, 0.25);
+      noiseFill(ctx, w, h, 'rgba(0,0,0,0)', 90, 0.22);
+      // swirls dragged along the bands
+      for (let i = 0; i < 26; i++) {
+        const sx = Math.random() * w, sy = Math.random() * h;
+        const sw = 30 + Math.random() * 130, sh = 6 + Math.random() * 16;
+        ctx.fillStyle = `hsla(${hueB}, 45%, ${Math.random() > 0.5 ? 62 : 12}%, 0.3)`;
+        ctx.beginPath();
+        ctx.ellipse(sx, sy, sw, sh, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // the great storm
+      const stx = w * (0.25 + Math.random() * 0.5), sty = h * (0.58 + Math.random() * 0.16);
+      const sg = ctx.createRadialGradient(stx, sty, 4, stx, sty, 56);
+      sg.addColorStop(0, `hsla(${hueB + 14}, 62%, 66%, 0.9)`);
+      sg.addColorStop(0.6, `hsla(${hueA}, 48%, 42%, 0.55)`);
+      sg.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = sg;
+      ctx.beginPath(); ctx.ellipse(stx, sty, 74, 40, 0, 0, Math.PI * 2); ctx.fill();
     } else {
-      noiseFill(ctx, w, h, `hsl(${hueA}, 30%, 22%)`, 160, 0.5);
+      // rocky world: base ground, maria, craters with rim light
+      noiseFill(ctx, w, h, `hsl(${hueA}, 30%, 22%)`, 210, 0.5);
+      for (let i = 0; i < 70; i++) {
+        const cx = Math.random() * w, cy = Math.random() * h;
+        const cr = 4 + Math.random() * 26;
+        const g = ctx.createRadialGradient(cx - cr * 0.3, cy - cr * 0.3, cr * 0.1, cx, cy, cr);
+        g.addColorStop(0, `hsla(${hueB}, 34%, 62%, 0.6)`);
+        g.addColorStop(0.6, `hsla(${hueA}, 30%, 26%, 0.4)`);
+        g.addColorStop(1, `hsla(${hueA - 12}, 32%, 9%, 0.7)`);
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(cx, cy, cr, 0, Math.PI * 2); ctx.fill();
+      }
+      // polar caps
+      const capH = h * (0.05 + Math.random() * 0.04);
+      for (const top of [0, 1]) {
+        const py = top ? capH : h - capH;
+        const cg = ctx.createLinearGradient(0, top ? 0 : h - capH * 2, 0, top ? capH * 2 : h);
+        cg.addColorStop(0, 'rgba(240,244,250,0.75)');
+        cg.addColorStop(1, 'rgba(240,244,250,0)');
+        ctx.fillStyle = cg;
+        ctx.fillRect(0, top ? 0 : h - capH * 2, w, capH * 2);
+      }
     }
   });
 }
@@ -61,8 +102,17 @@ function glowTex() {
   return t;
 }
 
-export class Environment {
-  constructor(worldGroup, collection) {
+function mulberrySeed(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+export class Environment {  constructor(worldGroup, collection) {
     this.group = worldGroup;
     this.anim = [];       // {obj, fn(t, dt)}
     this.zones = collection.zones.map(z => ({
@@ -75,6 +125,41 @@ export class Environment {
     this.buildPlanets(this.zones);
     this.buildZoneProps(this.zones);
     this.buildDust(this.zones);
+    this.buildSpawnGas();
+  }
+
+  /* ---------------- ground haze: the gases of home ----------------
+     A low layer of cold, muted gas drifting around the spawn point —
+     the sky near "earth" is never fully clear. */
+  buildSpawnGas() {
+    const s = this.spawn;
+    const tones = ['#5c6a72', '#4f6a64', '#6e6552', '#585e70', '#52626e'];
+    this.gas = [];
+    const rnd = mulberrySeed(20260117);
+    for (let i = 0; i < 16; i++) {
+      const col = new THREE.Color(tones[i % tones.length]);
+      const body = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: this.glow, color: col,
+        transparent: true, opacity: 0.07 + rnd() * 0.07,
+        blending: THREE.NormalBlending, depthWrite: false, fog: false,
+      }));
+      const wisp = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: this.glow, color: col.clone().offsetHSL(0, 0.05, 0.16),
+        transparent: true, opacity: 0.05 + rnd() * 0.06,
+        blending: THREE.AdditiveBlending, depthWrite: false, fog: false,
+      }));
+      const a = rnd() * Math.PI * 2;
+      const r = 60 + rnd() * 380;
+      const y = s.y - 70 + rnd() * 130;
+      const p = new THREE.Vector3(s.x + Math.cos(a) * r, y, s.z + Math.sin(a) * r);
+      body.position.copy(p);
+      wisp.position.copy(p);
+      const sc = 200 + rnd() * 340;
+      body.scale.set(sc * 1.6, sc * 0.9, 1);   // flattened — a layer, not a ball
+      wisp.scale.setScalar(sc * 0.8);
+      this.group.add(body, wisp);
+      this.gas.push({ body, wisp, phase: rnd() * Math.PI * 2, base: p.y });
+    }
   }
 
   /* ---------------- planets (only the large ones remain) ---------------- */
@@ -99,7 +184,9 @@ export class Environment {
       const geo = new THREE.SphereGeometry(s.r, 64, 48);
       const tex = planetTexture(s.hueA, s.hueB, s.banded);
       const mat = new THREE.MeshStandardMaterial({
-        map: tex, roughness: 0.92, metalness: 0.02,
+        map: tex,
+        emissive: 0x8a8fa0, emissiveMap: tex, emissiveIntensity: 0.3,
+        roughness: 0.82, metalness: 0.02,
       });
       const planet = new THREE.Mesh(geo, mat);
       sideCount[s.zone] = (sideCount[s.zone] || 0) + 1;
@@ -119,9 +206,9 @@ export class Environment {
       const halo = new THREE.Sprite(new THREE.SpriteMaterial({
         map: this.glow,
         color: new THREE.Color().setHSL(s.hueA / 360, 0.5, 0.5),
-        transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false, fog: false,
+        transparent: true, opacity: 0.18, blending: THREE.AdditiveBlending, depthWrite: false, fog: false,
       }));
-      halo.scale.setScalar(s.r * 3.4);
+      halo.scale.setScalar(s.r * 2.9);
       halo.position.copy(planet.position);
       this.group.add(halo);
     }
@@ -211,5 +298,14 @@ export class Environment {
     for (const a of this.anim) a.fn(t, dt);
     this.dustUniforms.uTime.value = t;
     this.dustUniforms.uColor.value.lerp(palette.light, 0.03);
+    // home gases breathe
+    if (this.gas) {
+      for (const g of this.gas) {
+        const b = Math.sin(t * 0.11 + g.phase);
+        g.body.position.y = g.base + b * 9;
+        g.wisp.position.y = g.base + b * 11 + 4;
+        g.body.material.opacity = Math.max(0.04, g.body.material.opacity);
+      }
+    }
   }
 }

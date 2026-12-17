@@ -75,8 +75,11 @@ export class FlightController {
       }
     });
     document.addEventListener('pointerlockchange', () => {
-      if (!document.pointerLockElement && this.mode === 'flight' && !this._hasTouch) {
-        // user pressed ESC in-flight -> pause to menu
+      if (document.pointerLockElement) { this._hadLock = true; return; }
+      // ESC in-flight -> pause to menu — but only if the lock was really
+      // held before (headless / emulated browsers never gain it)
+      if (this.mode === 'flight' && !this._hasTouch && this._hadLock) {
+        this._hadLock = false;
         if (this.onLockLost) this.onLockLost();
       }
     });
@@ -158,11 +161,14 @@ export class FlightController {
   setMode(mode) {
     this.mode = mode;
     this.enabled = mode === 'flight';
-    if (mode === 'flight' && !this._hasTouch) {
-      try {
-        const p = this.dom.requestPointerLock();
-        if (p && typeof p.catch === 'function') p.catch(() => {});
-      } catch (e) { /* cooldown handled by pointerlockerror toast */ }
+    if (mode === 'flight') {
+      this._hadLock = false;
+      if (!this._hasTouch) {
+        try {
+          const p = this.dom.requestPointerLock();
+          if (p && typeof p.catch === 'function') p.catch(() => {});
+        } catch (e) { /* cooldown handled by pointerlockerror toast */ }
+      }
     }
     if (mode !== 'flight' && document.pointerLockElement) {
       document.exitPointerLock();
