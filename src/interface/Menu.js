@@ -1,21 +1,23 @@
-// Menu + Collection + About overlays. Music and sound each have their own
-// toggle and volume slider — the traveler tunes them separately.
+// Menu + Collection + About overlays. The album is the only voice of the
+// gallery: the menu offers AUTOPILOT (sit back and listen) and RESUME FLIGHT
+// (fly yourself to the music), plus the music on/off toggle.
 
 export class Menu {
   constructor(collection, audio) {
     this.el = {
       menu: document.getElementById('menu'),
-      enter: document.getElementById('m-enter'),
+      autopilot: document.getElementById('m-autopilot'),
+      fly: document.getElementById('m-fly'),
       collectionBtn: document.getElementById('m-collection'),
       aboutBtn: document.getElementById('m-about'),
       music: document.getElementById('m-music'),
-      sound: document.getElementById('m-sound'),
       collection: document.getElementById('collection'),
       about: document.getElementById('about'),
       grid: document.getElementById('collection-grid'),
     };
     this.entered = false;
-    this.onEnter = null;
+    this.onAutopilot = null;   // 01 — the world drifts by itself, the album plays
+    this.onEnter = null;       // 02 — resume free flight
     this.onFlyTo = null;
     this.audio = audio;
     this.zoneColors = collection.zones.map(z => z.palette.accent);
@@ -25,9 +27,13 @@ export class Menu {
   }
 
   _wire() {
-    this.el.enter.addEventListener('click', () => {
+    this.el.autopilot.addEventListener('click', () => {
       this.entered = true;
-      this.el.enter.querySelector('.mi-label').textContent = 'RESUME FLIGHT';
+      this.hide();
+      this.onAutopilot && this.onAutopilot();
+    });
+    this.el.fly.addEventListener('click', () => {
+      this.entered = true;
       this.hide();
       this.onEnter && this.onEnter();
     });
@@ -36,10 +42,6 @@ export class Menu {
 
     this.el.music.addEventListener('click', () => {
       this.audio.toggleMusic();
-      this._syncAudioUI();
-    });
-    this.el.sound.addEventListener('click', () => {
-      this.audio.toggleSfx();
       this._syncAudioUI();
     });
 
@@ -59,17 +61,14 @@ export class Menu {
     const a = this.audio;
     if (!a) return;
     this.el.music.querySelector('.mi-label').textContent = a.musicOn ? 'MUSIC ON' : 'MUSIC OFF';
-    this.el.sound.querySelector('.mi-label').textContent = a.sfxOn ? 'SOUND ON' : 'SOUND OFF';
     this.el.music.classList.toggle('off', !a.musicOn);
-    this.el.sound.classList.toggle('off', !a.sfxOn);
   }
 
   openModal(modal) { modal.classList.remove('hidden'); }
   closeModal(modal) { modal.classList.add('hidden'); }
 
-  // keyboard toggles (M / N) arrive from main
+  // keyboard toggle (M) arrives from main
   setMusicLabel(on) { this.el.music.querySelector('.mi-label').textContent = on ? 'MUSIC ON' : 'MUSIC OFF'; this.el.music.classList.toggle('off', !on); }
-  setSoundLabel(on) { this.el.sound.querySelector('.mi-label').textContent = on ? 'SOUND ON' : 'SOUND OFF'; this.el.sound.classList.toggle('off', !on); }
 
   hide() { this.el.menu.classList.add('hidden'); }
 

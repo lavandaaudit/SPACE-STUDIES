@@ -278,7 +278,7 @@ export class FlightController {
      The traveler sits back and drifts slowly along the grand route
      through all worlds; the album keeps playing. Any input returns
      manual control. */
-  startTour(curve, speed = 13) {
+  startTour(curve, speed = 9) {
     this._tour = {
       curve,
       len: curve.getLength(),

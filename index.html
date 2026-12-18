@@ -2,9 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#000000" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <title>AMBIENTWORK.2025 — IN SPACE GALLERY · IBONARIUM</title>
-<meta name="description" content="AMBIENTWORK.2025 — an album playing in space. Fly between floating holographic paintings and living video canvases across nine cosmic worlds. Lavanda, audit project 2026." />
+<meta name="description" content="LAVANDA SPACE MUSIC — ambient album AMBIENTWORK.2025 (2025) turned into a flying universe. Autopilot drifts through nine galaxies of paintings while the album plays; or take the controls and fly yourself." />
 <link rel="icon" type="image/png" href="./assets/logo-badge.png" />
 <meta property="og:title" content="AMBIENTWORK.2025 — IN SPACE GALLERY" />
 <meta property="og:description" content="An album that plays while you travel the universe. Lavanda, audit project 2026." />
@@ -36,7 +40,9 @@
 <div id="intro" class="hidden">
   <canvas id="intro-stars"></canvas>
   <div id="intro-logo" aria-label="IBONARIUM"></div>
+  <div id="intro-project">LAVANDA SPACE MUSIC &middot; AMBIENT ALBUM&nbsp;&middot;&nbsp;2025</div>
   <div id="intro-tag">AN ALBUM PLAYING IN SPACE &mdash; FLY AND LISTEN</div>
+  <div id="intro-desc">AMBIENTWORK.2025 became a living universe &mdash; nine worlds of floating paintings and holograms.<br/>Press AUTOPILOT and just listen, or take the controls and fly yourself.</div>
   <div id="intro-hint">LAVANDA &middot; AUDIT PROJECT 2026 &mdash; FIND THE SIX STAR KEYS</div>
   <div id="intro-skip">SKIP</div>
 </div>
@@ -44,21 +50,27 @@
 <!-- ==================== MENU ==================== -->
 <div id="menu" class="hidden">
   <div class="menu-backdrop"></div>
+  <button id="menu-fs" title="FULLSCREEN — the page fills the whole screen">
+    <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+    <span>FULLSCREEN</span>
+  </button>
   <div class="menu-inner">
-    <div class="menu-eyebrow">LAVANDA &middot; AUDIT PROJECT 2026</div>
+    <div class="menu-eyebrow">LAVANDA SPACE MUSIC &middot; AMBIENT ALBUM&nbsp;&middot;&nbsp;2025</div>
     <h1 class="menu-title">AMBIENTWORK<span class="menu-yr">.2025</span></h1>
     <div class="menu-divider"></div>
     <div class="menu-sub">IN&nbsp;SPACE&nbsp;GALLERY</div>
+    <p class="menu-desc">The ambient album became a universe of nine living worlds.<br/>Sit back &mdash; the autopilot drifts past the galaxies and the album plays.<br/>Or take the controls and fly between the paintings yourself.</p>
     <nav class="menu-nav">
-      <button class="menu-item" id="m-enter"><span class="mi-num">01</span><span class="mi-label">ENTER UNIVERSE</span></button>
-      <button class="menu-item" id="m-collection"><span class="mi-num">02</span><span class="mi-label">COLLECTION</span></button>
-      <button class="menu-item" id="m-about"><span class="mi-num">03</span><span class="mi-label">ABOUT</span></button>
-      <button class="menu-item" id="m-music"><span class="mi-num">04</span><span class="mi-label">MUSIC ON</span></button>
-      <button class="menu-item" id="m-sound"><span class="mi-num">05</span><span class="mi-label">SOUND ON</span></button>
+      <button class="menu-item" id="m-autopilot" title="SIT BACK — THE WORLD DRIFTS, THE ALBUM PLAYS"><span class="mi-num">01</span><span class="mi-label">AUTOPILOT</span></button>
+      <button class="menu-item" id="m-fly" title="FLY YOURSELF — TO THE MUSIC"><span class="mi-num">02</span><span class="mi-label">RESUME FLIGHT</span></button>
+      <button class="menu-item" id="m-collection"><span class="mi-num">03</span><span class="mi-label">COLLECTION</span></button>
+      <button class="menu-item" id="m-about"><span class="mi-num">04</span><span class="mi-label">ABOUT</span></button>
+      <button class="menu-item" id="m-music"><span class="mi-num">05</span><span class="mi-label">MUSIC ON</span></button>
     </nav>
     <div class="menu-foot">
-      <span>WASD MOVE &nbsp;&middot;&nbsp; MOUSE LOOK &nbsp;&middot;&nbsp; E INSPECT &nbsp;&middot;&nbsp; SPACE / SHIFT UP-DOWN &nbsp;&middot;&nbsp; WHEEL SPEED &nbsp;&middot;&nbsp; M MUSIC</span>
-      <span class="menu-foot-2">AN ALBUM THAT PLAYS WHILE YOU TRAVEL THE UNIVERSE &middot; THE MUSIC WAKES WHEN YOU ENTER</span>
+      <span class="menu-foot-1">01 AUTOPILOT &middot; SLOW DRIFT, MUSIC PLAYS &mdash; 02 RESUME FLIGHT &middot; FLY YOURSELF</span>
+      <span>WASD MOVE &nbsp;&middot;&nbsp; MOUSE LOOK &nbsp;&middot;&nbsp; E INSPECT &nbsp;&middot;&nbsp; SPACE / SHIFT UP-DOWN &nbsp;&middot;&nbsp; WHEEL SPEED &nbsp;&middot;&nbsp; M MUSIC &nbsp;&middot;&nbsp; F FULLSCREEN</span>
+      <span class="menu-foot-2">AN ALBUM THAT PLAYS WHILE YOU TRAVEL THE UNIVERSE &middot; LAVANDA SPACE MUSIC &middot; AMBIENT ALBUM 2025</span>
     </div>
   </div>
 </div>
@@ -74,16 +86,18 @@
   <div id="solar">SOLAR ACTIVITY &mdash; SYNCING&hellip;</div>
   <div id="speed"></div>
   <div id="quest"><span id="quest-galaxy">GALAXY I</span><span id="quest-keys">STAR KEYS <b>0 / 6</b></span></div>
-  <div id="bottom-bar">
-    <button id="vol-btn" title="ALBUM VOLUME — press: louder / quieter / mute">
+  <div id="mini-dock">
+    <button id="dock-music" class="dock-btn" title="ALBUM — tap: louder / quieter / mute" aria-label="Album volume">
       <span id="vol-icon">&#128266;</span>
-      <span id="vol-bars"><i></i><i></i><i></i><i></i></span>
     </button>
-    <button id="btn-controls" class="bar-btn" title="CONTROLS">
-      <span class="bar-ico">&#9776;</span><span class="bar-txt">CONTROLS</span>
+    <button id="dock-controls" class="dock-btn" title="CONTROLS — how to travel" aria-label="Controls">
+      <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
     </button>
-    <button id="btn-autopilot" class="bar-btn" title="AUTOPILOT — slow drift through the worlds">
-      <span class="bar-ico">&#9992;</span><span class="bar-txt" id="ap-label">AUTOPILOT</span>
+    <button id="dock-autopilot" class="dock-btn" title="AUTOPILOT — sit back, the world drifts, the album plays" aria-label="Autopilot">
+      <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M21.5 15.5 14 12V5.8a1.8 1.8 0 0 0-3.6 0V12l-7.5 3.5v2l7.5-2v4.2L8 21.4v1.4l4-1.2 4 1.2v-1.4l-2.4-1.7V15.5l7.9 2z"/></svg>
+    </button>
+    <button id="dock-fs" class="dock-btn" title="FULLSCREEN" aria-label="Fullscreen">
+      <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
     </button>
   </div>
   <div id="hints">
@@ -106,6 +120,7 @@
       <div class="cp-row"><kbd>SPACE / SHIFT</kbd><em>rise / sink</em></div>
       <div class="cp-row"><kbd>WHEEL</kbd><em>flight speed</em></div>
       <div class="cp-row"><kbd>M</kbd><em>album on / off</em></div>
+      <div class="cp-row"><kbd>F</kbd><em>fullscreen on / off</em></div>
     </div>
     <div class="cp-col">
       <div class="cp-h">PHONE / TABLET</div>
@@ -113,12 +128,13 @@
       <div class="cp-row"><kbd>DRAG</kbd><em>look around</em></div>
       <div class="cp-row"><kbd>UP · DOWN</kbd><em>rise / sink</em></div>
       <div class="cp-row"><kbd>INSPECT</kbd><em>open the work in front of you</em></div>
-      <div class="cp-row"><kbd>AUTOPILOT</kbd><em>sit back — the world drifts by, the album plays</em></div>
+      <div class="cp-row"><kbd>AUTOPILOT</kbd><em>sit back — the world drifts past the galaxies, the album plays</em></div>
+      <div class="cp-row"><kbd>FULLSCREEN</kbd><em>the page fills the whole screen; the display stays awake while you fly</em></div>
     </div>
     <div class="cp-col">
       <div class="cp-h">THE ALBUM</div>
-      <div class="cp-note">AMBIENTWORK.2025 plays on its own while you travel.<br/>The sound button at the bottom edge makes it louder, quieter or silent.</div>
-      <div class="cp-note dim">lavanda &middot; audit project 2026</div>
+      <div class="cp-note">AMBIENTWORK.2025 by Lavanda Space Music plays on its own while you travel — the only voice of the gallery.<br/>Tap the small music button at the bottom edge to make it louder, quieter or silent; the tiny dock icons never block your view.</div>
+      <div class="cp-note dim">lavanda space music &middot; ambient album 2025</div>
     </div>
   </div>
 </div>
@@ -143,12 +159,12 @@
   <div class="modal-body about-body">
     <img class="about-badge" src="./assets/logo-badge.png" alt="Ibonarium badge" />
     <div class="about-text">
-      <p><b>AMBIENTWORK.2025</b> is the album of this gallery — it plays by itself while you drift between the worlds. You are not looking at a player: the music simply lives here, in the space, and the paintings breathe in time with it.</p>
+      <p><b>LAVANDA SPACE MUSIC</b> is the project behind this gallery. <b>AMBIENTWORK.2025</b> is its ambient album of 2025 — and here the album became a universe: it plays by itself while you drift between the worlds. You are not looking at a player: the music simply lives here, in the space, and the paintings breathe in time with it.</p>
       <p><b>IBONARIUM ART GALLERY</b> is not a building. It is a corner of the universe where painting escaped the wall.</p>
       <p>Every canvas hangs inside its own living nebula — glowing gas, drifting glass fragments and rim stars, each painting breathing with a different rhythm. The Cosmic Web hologram between the worlds replays video memories: the films play on their own, and only when you press <b>E</b> do they give up their description and the picture they remember.</p>
       <p><b>The story:</b> you are a traveler stranded in an alien galaxy. Six Star Keys sleep inside six paintings — one per world. Claim them all and the Torn Galaxy becomes a gate to the next universe. Fly in, and the search begins again, one galaxy further from home.</p>
-      <p>Fly closer. Every work tolerates attention. The sun watches from far away and is impossible to reach; its flares respond to the real solar activity reported by NOAA. Music wakes the moment you appear in the world — press the sound button at the bottom edge to make it louder, quieter or silent.</p>
-      <p class="about-meta">AMBIENTWORK.2025 &middot; LAVANDA, AUDIT PROJECT 2026<br/>48 WORKS &middot; 9 WORLDS &middot; 2 RIFTS &middot; 4 HOLOGRAM MEMORIES<br/>IBONARIUM COSMO DYNAMICS LAB LIVE</p>
+      <p>Fly closer. Every work tolerates attention. The sun watches from far away and is impossible to reach; its flares respond to the real solar activity reported by NOAA. Music wakes the moment you appear in the world — tap the small music button on the bottom dock to make it louder, quieter or silent. On a phone, use the dock buttons at the bottom edge and the fullscreen key to fill the screen; the display stays awake while you fly.</p>
+      <p class="about-meta">AMBIENTWORK.2025 &middot; LAVANDA SPACE MUSIC &middot; AMBIENT ALBUM 2025<br/>48 WORKS &middot; 9 WORLDS &middot; 2 RIFTS &middot; 4 HOLOGRAM MEMORIES<br/>IBONARIUM COSMO DYNAMICS LAB LIVE</p>
     </div>
   </div>
 </div>

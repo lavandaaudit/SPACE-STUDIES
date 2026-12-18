@@ -167,20 +167,33 @@ sun.onFlare = () => audio.flareRumble();
 // ---------------------------------------------------------------- modes
 let started = false;
 
-function enterFlight() {
-  flight.setMode('flight');
+function enterFlight(autopilot = false) {
+  flight.setMode(autopilot ? 'tour' : 'flight');
   hud.show();
   menu.hide();
   // the music wakes the moment the traveler appears in the world
   audio.startWorld();
   quest.begin();
+  // the display stays awake while the traveler is inside the universe
+  requestWakeLock();
 }
 
 flight.onEnter = enterFlight;
 
+// menu item 02 — RESUME FLIGHT: take the controls, fly to the music
 menu.onEnter = () => {
   started = true;
   enterFlight();
+};
+
+// menu item 01 — AUTOPILOT: sit back, the world drifts past the galaxies,
+// the album plays. Any key / touch / joystick move returns manual control.
+menu.onAutopilot = () => {
+  started = true;
+  enterFlight(true);
+  flight.startTour(buildTourCurve());
+  setApLabel(true);
+  hud.toast('AUTOPILOT — DRIFTING THROUGH THE UNIVERSE. ANY MOVE RETURNS CONTROL.', 5200);
 };
 
 menu.onFlyTo = (id) => {
@@ -265,20 +278,14 @@ flight.onLockError = () => {
   hud.toast('CLICK THE SKY TO CONTINUE FLYING', 3600);
 };
 
-// M — music, N — sound (keyboard shortcuts)
+// M — music on/off (keyboard shortcut). The album is the only voice here.
 flight.onToggleSound = () => {
   const on = audio.toggleMusic();
   menu.setMusicLabel(on);
 };
 
-window.addEventListener('keydown', (e) => {
-  if (e.code === 'KeyN') {
-    const on = audio.toggleSfx();
-    menu.setSoundLabel(on);
-  }
-});
-
-// volume button (bottom bar) — one press: album louder / quieter / mute
+// ---- mini dock (bottom edge): music · controls · autopilot · fullscreen ----
+// album volume — one press cycles: louder / quieter / mute
 const VOL_LEVELS = [1, 0.6, 0.3, 0];
 let volIdx = parseInt(localStorage.getItem('ibonarium-vol-level') ?? '0', 10);
 if (!(volIdx >= 0 && volIdx < VOL_LEVELS.length)) volIdx = 0;
@@ -287,15 +294,14 @@ function applyVolumeLevel() {
   audio.setMusicVolume(0.7 * v);
   if (v > 0 && !audio.musicOn) menu.setMusicLabel(audio.toggleMusic());
   localStorage.setItem('ibonarium-vol-level', String(volIdx));
-  const bars = document.getElementById('vol-bars');
   const icon = document.getElementById('vol-icon');
-  const lit = [4, 3, 2, 0][volIdx];
-  if (bars) [...bars.children].forEach((b, i) => b.classList.toggle('lit', i < lit));
   if (icon) icon.innerHTML = v === 0 ? '&#128263;' : '&#128266;';
+  const musicBtn = document.getElementById('dock-music');
+  if (musicBtn) musicBtn.classList.toggle('off', v === 0);
 }
-const volBtn = document.getElementById('vol-btn');
-if (volBtn) {
-  volBtn.addEventListener('click', () => {
+const musicBtn = document.getElementById('dock-music');
+if (musicBtn) {
+  musicBtn.addEventListener('click', () => {
     volIdx = (volIdx + 1) % VOL_LEVELS.length;
     applyVolumeLevel();
     hud.toast(VOL_LEVELS[volIdx] === 0 ? 'ALBUM SILENT' : `ALBUM VOLUME — ${Math.round(VOL_LEVELS[volIdx] * 100)}%`, 1500);
@@ -303,29 +309,39 @@ if (volBtn) {
   applyVolumeLevel();
 }
 
-// ---- controls panel (bottom bar) ----
+// ---- controls panel (dock) ----
 const controlsPanel = document.getElementById('controls-panel');
 function toggleControls(show) {
   if (!controlsPanel) return;
   const open = show ?? controlsPanel.classList.contains('hidden');
   controlsPanel.classList.toggle('hidden', !open);
 }
-const btnControls = document.getElementById('btn-controls');
-if (btnControls) btnControls.addEventListener('click', () => toggleControls());
+const dockControls = document.getElementById('dock-controls');
+if (dockControls) dockControls.addEventListener('click', () => toggleControls());
 if (controlsPanel) {
   controlsPanel.querySelector('[data-close]').addEventListener('click', () => toggleControls(false));
 }
 
 // ---- ambient autopilot: slow drift along the grand route, album plays ----
-const tourPts = [
-  new THREE.Vector3().fromArray(collection.spawn.position),
-  ...collection.zones.map(z => new THREE.Vector3(z.center[0], z.center[1] + 70, z.center[2])),
-];
-const tourCurve = new THREE.CatmullRomCurve3(tourPts, true, 'catmullrom', 0.5);
-const apBtn = document.getElementById('btn-autopilot');
-const apLabel = document.getElementById('ap-label');
+// The route visits every world and glides up close to one painting of each —
+// the traveler floats through the galaxies, approaching the canvases.
+function buildTourCurve() {
+  const pts = [new THREE.Vector3().fromArray(collection.spawn.position)];
+  const seen = new Set();
+  for (const item of manager.all) {
+    if (item.kind !== 'painting' || item.data.zone == null) continue;
+    if (seen.has(item.data.zone)) continue;
+    seen.add(item.data.zone);
+    const zone = collection.zones[item.data.zone];
+    if (zone) pts.push(new THREE.Vector3(zone.center[0], zone.center[1] + 70, zone.center[2]));
+    // approach point: hang in front of the canvas, at reading distance
+    const normal = new THREE.Vector3(0, 0, 1).applyQuaternion(item.obj.quaternion);
+    pts.push(item.obj.position.clone().addScaledVector(normal, 62));
+  }
+  return new THREE.CatmullRomCurve3(pts, true, 'catmullrom', 0.5);
+}
+const apBtn = document.getElementById('dock-autopilot');
 function setApLabel(on) {
-  if (apLabel) apLabel.textContent = on ? 'AUTOPILOT ON' : 'AUTOPILOT';
   if (apBtn) apBtn.classList.toggle('on', on);
 }
 flight.onTourEnd = () => { setApLabel(false); hud.toast('MANUAL CONTROL', 1600); };
@@ -333,10 +349,62 @@ if (apBtn) apBtn.addEventListener('click', () => {
   if (flight.mode === 'tour') {
     flight.stopTour();
   } else if (flight.mode === 'flight') {
-    flight.startTour(tourCurve);
+    flight.startTour(buildTourCurve());
     setApLabel(true);
     hud.toast('AUTOPILOT — DRIFTING THROUGH THE UNIVERSE. ANY MOVE RETURNS CONTROL.', 5200);
   }
+});
+
+// ---- fullscreen (phone & desktop) + keep the screen awake ----
+const FS_ELEMENT = document.documentElement;
+const fsSupported = !!(FS_ELEMENT.requestFullscreen || FS_ELEMENT.webkitRequestFullscreen);
+function isFullscreen() {
+  return !!(document.fullscreenElement || document.webkitFullscreenElement);
+}
+function toggleFullscreen() {
+  if (!fsSupported) return;
+  try {
+    if (!isFullscreen()) {
+      const p = (FS_ELEMENT.requestFullscreen || FS_ELEMENT.webkitRequestFullscreen).call(FS_ELEMENT);
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+    } else {
+      (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    }
+  } catch (e) { /* browser refused — the button simply stays quiet */ }
+}
+const dockFs = document.getElementById('dock-fs');
+const menuFs = document.getElementById('menu-fs');
+if (!fsSupported) {
+  if (dockFs) dockFs.style.display = 'none';
+  if (menuFs) menuFs.style.display = 'none';
+} else {
+  if (dockFs) dockFs.addEventListener('click', toggleFullscreen);
+  if (menuFs) menuFs.addEventListener('click', toggleFullscreen);
+  const fsKey = (e) => {
+    if (e.code === 'KeyF' && !e.metaKey && !e.ctrlKey && !e.altKey) toggleFullscreen();
+  };
+  window.addEventListener('keydown', fsKey);
+  document.addEventListener('fullscreenchange', () => {
+    if (dockFs) dockFs.classList.toggle('on', isFullscreen());
+    if (menuFs) menuFs.classList.toggle('on', isFullscreen());
+  });
+  document.addEventListener('webkitfullscreenchange', () => {
+    if (dockFs) dockFs.classList.toggle('on', isFullscreen());
+  });
+}
+
+// Wake Lock — the display does not dim while the traveler is inside the universe
+let wakeLock = null;
+async function requestWakeLock() {
+  try {
+    if ('wakeLock' in navigator && document.visibilityState === 'visible') {
+      wakeLock = await navigator.wakeLock.request('screen');
+      wakeLock.addEventListener('release', () => { wakeLock = null; });
+    }
+  } catch (e) { /* denied or unsupported — the page just dims normally */ }
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && started) requestWakeLock();
 });
 
 inspector.onModeChange = (open) => {

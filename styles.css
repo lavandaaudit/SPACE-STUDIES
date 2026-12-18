@@ -42,36 +42,48 @@ kbd {
 #intro.done { opacity: 0; pointer-events: none; }
 #intro-stars { position: absolute; inset: 0; width: 100%; height: 100%; }
 #intro-logo {
-  position: absolute; left: 50%; top: 44%; transform: translate(-50%, -50%);
-  font-family: var(--disp); font-size: clamp(40px, 8vw, 96px); letter-spacing: .5em; text-indent: .5em;
-  white-space: nowrap;
+  position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%);
+  font-family: var(--disp); font-size: clamp(30px, 8.6vw, 96px); letter-spacing: .34em; text-indent: .34em;
+  white-space: nowrap; max-width: 96vw;
 }
 #intro-logo .lt { display: inline-block; opacity: 0; transition: opacity .9s ease, transform 1.5s cubic-bezier(.2,.7,.2,1), filter 1.2s ease; }
 #intro-logo .lt.on { opacity: 1; }
 #intro-logo.burst .lt { opacity: 0 !important; filter: blur(9px); }
-#intro-tag {
-  position: absolute; left: 50%; top: 56%; transform: translateX(-50%);
-  font-size: clamp(11px, 1.6vw, 15px); letter-spacing: .5em; text-indent: .5em; color: var(--ink-dim);
-  opacity: 0; transition: opacity 1.6s ease; white-space: nowrap;
+#intro-project {
+  position: absolute; left: 50%; top: 53%; transform: translateX(-50%);
+  font-family: var(--mono); font-size: 10px; letter-spacing: .42em; text-indent: .42em;
+  color: var(--accent); opacity: 0; transition: opacity 1.6s ease; white-space: nowrap;
   max-width: 94vw; overflow: hidden; text-overflow: ellipsis;
 }
+#intro-tag {
+  position: absolute; left: 50%; top: 58.5%; transform: translateX(-50%);
+  font-size: clamp(11px, 1.6vw, 15px); letter-spacing: .34em; text-indent: .34em; color: var(--ink-dim);
+  opacity: 0; transition: opacity 1.6s ease .2s; white-space: nowrap;
+  max-width: 94vw; overflow: hidden; text-overflow: ellipsis;
+}
+#intro-desc {
+  position: absolute; left: 50%; top: 65%; transform: translateX(-50%);
+  width: min(560px, 90vw); text-align: center;
+  font-size: 13.5px; line-height: 1.75; font-style: italic; color: rgba(239,230,216,.6);
+  opacity: 0; transition: opacity 1.6s ease .4s;
+}
 #intro-hint {
-  position: absolute; left: 50%; top: 64%; transform: translateX(-50%);
+  position: absolute; left: 50%; top: 78%; transform: translateX(-50%);
   font-family: var(--mono); font-size: 9px; letter-spacing: 4px; color: rgba(239,230,216,.35);
   opacity: 0; transition: opacity 1.6s ease 0.3s; white-space: nowrap;
   max-width: 94vw; overflow: hidden; text-overflow: ellipsis;
 }
-@media (max-width: 640px) {
-  #intro-tag { font-size: 10px; letter-spacing: .22em; text-indent: .22em; }
-  #intro-hint { font-size: 7.5px; letter-spacing: 2px; }
-  .menu-inner { padding: 20px 10px; width: 100%; }
-  .menu-item { font-size: 12px; letter-spacing: .2em; padding: 9px 14px; gap: 12px; }
-  .menu-foot { font-size: 7px; letter-spacing: 1.5px; margin-top: 30px; padding: 0 8px; }
-  .menu-sub { letter-spacing: .4em; text-indent: .4em; }
-  .menu-title { letter-spacing: .18em; text-indent: .18em; }
-}
+#intro.on-tag #intro-project { opacity: 1; }
 #intro.on-tag #intro-tag { opacity: 1; }
+#intro.on-tag #intro-desc { opacity: 1; }
 #intro.on-tag #intro-hint { opacity: 1; }
+@media (max-width: 640px) {
+  #intro-logo { top: 38%; font-size: clamp(22px, 7vw, 44px); letter-spacing: .26em; text-indent: .26em; }
+  #intro-project { font-size: 8.5px; letter-spacing: .3em; text-indent: .3em; top: 49%; }
+  #intro-tag { font-size: 10px; letter-spacing: .18em; text-indent: .18em; top: 55%; }
+  #intro-desc { font-size: 12px; line-height: 1.7; top: 61%; }
+  #intro-hint { font-size: 7.5px; letter-spacing: 2px; top: 76%; }
+}
 #intro-skip {
   position: absolute; right: 30px; bottom: 26px; font-family: var(--mono); font-size: 10px;
   letter-spacing: 3px; color: var(--ink-dim); border: 1px solid rgba(239,230,216,.2);
@@ -87,13 +99,25 @@ kbd {
 /* ==================== MENU ==================== */
 #menu { position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center; }
 .menu-backdrop { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 42%, rgba(2,2,4,.36) 0%, rgba(0,0,0,.86) 78%); }
-.menu-inner { position: relative; text-align: center; padding: 30px; }
-.menu-eyebrow { font-family: var(--mono); font-size: 8px; letter-spacing: 6px; color: rgba(239,230,216,.34); margin-bottom: 22px; }
+#menu-fs {
+  position: absolute; top: 20px; right: 22px; z-index: 5;
+  display: flex; align-items: center; gap: 8px;
+  font-family: var(--mono); font-size: 9px; letter-spacing: 3px; color: var(--ink-dim);
+  border: 1px solid rgba(239,230,216,.2); border-radius: 999px; padding: 9px 14px;
+  background: rgba(4,4,8,.5); transition: color .3s, border-color .3s;
+}
+#menu-fs:hover { color: var(--ink); border-color: rgba(239,230,216,.5); }
+.menu-inner { position: relative; text-align: center; padding: 30px; max-width: 96vw; }
+.menu-eyebrow { font-family: var(--mono); font-size: 8px; letter-spacing: 5px; color: rgba(239,230,216,.34); margin-bottom: 22px; }
 .menu-title { font-family: var(--disp); font-weight: 400; font-size: clamp(24px, 5.6vw, 64px); letter-spacing: .3em; text-indent: .3em; line-height: 1; text-shadow: 0 0 44px rgba(240,162,74,.28); white-space: nowrap; }
 .menu-yr { color: var(--accent); letter-spacing: .06em; }
 .menu-divider { width: 66px; height: 1px; background: linear-gradient(90deg, transparent, var(--accent), transparent); margin: 18px auto 14px; opacity: .8; }
 .menu-sub { font-size: clamp(12px, 1.5vw, 16px); letter-spacing: .85em; text-indent: .85em; color: var(--ink-dim); }
-.menu-nav { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 44px; }
+.menu-desc {
+  max-width: 640px; margin: 20px auto 0;
+  font-size: 14px; line-height: 1.8; font-style: italic; color: rgba(239,230,216,.55);
+}
+.menu-nav { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 30px; }
 .menu-item {
   display: flex; align-items: baseline; gap: 18px; padding: 10px 34px;
   letter-spacing: .34em; text-indent: .1em; font-size: 15px; color: rgba(239,230,216,.62);
@@ -101,8 +125,20 @@ kbd {
 }
 .menu-item .mi-num { font-family: var(--mono); font-size: 9px; color: var(--accent); opacity: .6; }
 .menu-item:hover { color: var(--ink); letter-spacing: .46em; text-shadow: 0 0 18px rgba(240,162,74,.5); }
-.menu-foot { margin-top: 52px; display: flex; flex-direction: column; gap: 10px; font-family: var(--mono); font-size: 8.5px; letter-spacing: 2.5px; color: rgba(239,230,216,.3); }
+.menu-foot { margin-top: 40px; display: flex; flex-direction: column; gap: 10px; font-family: var(--mono); font-size: 8.5px; letter-spacing: 2.5px; color: rgba(239,230,216,.3); }
+.menu-foot-1 { color: rgba(239,230,216,.42); }
 .menu-foot-2 { color: rgba(239,230,216,.2); }
+@media (max-width: 640px) {
+  .menu-inner { padding: 16px 8px; width: 100%; }
+  .menu-desc { font-size: 12.5px; margin-top: 14px; padding: 0 6px; }
+  .menu-nav { margin-top: 20px; }
+  .menu-item { font-size: 12px; letter-spacing: .2em; padding: 9px 14px; gap: 12px; }
+  .menu-foot { font-size: 7px; letter-spacing: 1.5px; margin-top: 26px; padding: 0 8px; gap: 8px; }
+  .menu-sub { letter-spacing: .4em; text-indent: .4em; }
+  .menu-title { letter-spacing: .18em; text-indent: .18em; }
+  #menu-fs { top: 14px; right: 14px; padding: 8px 12px; font-size: 8px; }
+  #menu-fs span { display: none; }
+}
 
 /* ==================== HUD ==================== */
 #hud { position: fixed; inset: 0; z-index: 40; pointer-events: none; font-family: var(--serif); }
@@ -134,42 +170,29 @@ kbd {
 #solar.storm b { color: #ff5c4a; animation: blink 1.6s infinite; }
 @keyframes blink { 50% { opacity: .35; } }
 #speed { position: absolute; right: 30px; bottom: 24px; font-family: var(--mono); font-size: 9px; letter-spacing: 2.5px; color: rgba(239,230,216,.45); text-align: right; }
-#hints { position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); display: flex; gap: 22px; font-family: var(--mono); font-size: 8.5px; letter-spacing: 2px; color: rgba(239,230,216,.4); white-space: nowrap; }
+#hints { position: absolute; left: 50%; bottom: 64px; transform: translateX(-50%); display: flex; gap: 22px; font-family: var(--mono); font-size: 8.5px; letter-spacing: 2px; color: rgba(239,230,216,.4); white-space: nowrap; }
 #hints b { color: rgba(239,230,216,.75); font-weight: 400; }
 
-/* ==================== BOTTOM BAR (sound · controls · autopilot) ==================== */
-#bottom-bar {
-  position: absolute; left: 50%; bottom: 46px; transform: translateX(-50%);
-  display: flex; align-items: center; gap: 8px; pointer-events: auto;
+/* ==================== MINI DOCK (music · controls · autopilot · fullscreen) ====================
+   Tiny round buttons on the bottom edge — they never cover the flight view. */
+#mini-dock {
+  position: absolute; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  display: flex; align-items: center; gap: 7px; pointer-events: auto; z-index: 5;
 }
-#vol-btn {
-  display: flex; align-items: center; gap: 9px;
-  padding: 9px 15px;
-  background: rgba(4,4,8,.6); border: 1px solid rgba(239,230,216,.2);
-  border-radius: 999px; backdrop-filter: blur(6px);
+.dock-btn {
+  width: 40px; height: 40px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(4,4,8,.55); border: 1px solid rgba(239,230,216,.22);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
   color: var(--ink-dim); font-size: 15px; line-height: 1;
-  transition: opacity .5s, border-color .3s, color .3s;
+  transition: border-color .3s, color .3s, background .3s, transform .15s;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
 }
-#vol-btn:hover { border-color: rgba(239,230,216,.45); color: var(--ink); }
-#vol-icon { font-size: 15px; }
-#vol-bars { display: flex; align-items: flex-end; gap: 3px; height: 15px; }
-#vol-bars i { display: block; width: 3px; border-radius: 1px; background: rgba(239,230,216,.18); }
-#vol-bars i:nth-child(1) { height: 5px; }
-#vol-bars i:nth-child(2) { height: 8px; }
-#vol-bars i:nth-child(3) { height: 11px; }
-#vol-bars i:nth-child(4) { height: 15px; }
-#vol-bars i.lit { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
-.bar-btn {
-  display: flex; align-items: center; gap: 8px;
-  padding: 9px 15px; border-radius: 999px;
-  background: rgba(4,4,8,.6); border: 1px solid rgba(239,230,216,.2);
-  backdrop-filter: blur(6px);
-  font-family: var(--mono); font-size: 9px; letter-spacing: 2.5px; color: var(--ink-dim);
-  transition: border-color .3s, color .3s;
-}
-.bar-btn:hover { border-color: rgba(239,230,216,.45); color: var(--ink); }
-.bar-btn.on { border-color: var(--accent); color: var(--accent); box-shadow: 0 0 14px rgba(240,162,74,.25); }
-.bar-ico { font-size: 12px; line-height: 1; }
+.dock-btn:hover { border-color: rgba(239,230,216,.5); color: var(--ink); }
+.dock-btn:active { background: rgba(240,162,74,.18); border-color: var(--accent); color: var(--accent); transform: scale(.92); }
+.dock-btn.on { border-color: var(--accent); color: var(--accent); box-shadow: 0 0 12px rgba(240,162,74,.3); }
+.dock-btn.off { opacity: .42; }
 .menu-item.off { opacity: .45; }
 
 /* ==================== CONTROLS PANEL ==================== */
@@ -299,20 +322,23 @@ kbd {
   #insp-nav { right: 22px; bottom: 84px; }
   #insp-close { top: 18px; right: 20px; }
   #quest { top: 50px; left: 20px; font-size: 8px; }
-  #bottom-bar { bottom: 132px; gap: 6px; }
-  .bar-btn { padding: 8px 12px; }
-  .bar-txt { display: none; }
-  #vol-btn { padding: 8px 12px; }
-  #hints { gap: 12px; flex-wrap: wrap; justify-content: center; white-space: normal; max-width: 92vw; bottom: 16px; }
+  .dock-btn { width: 36px; height: 36px; font-size: 13px; }
+  #hints { gap: 12px; flex-wrap: wrap; justify-content: center; white-space: normal; max-width: 92vw; bottom: 60px; }
   #solar { bottom: 40px; left: 20px; }
   #speed { bottom: 40px; right: 20px; }
   #insp-img { width: 150px; }
   .cp-body { flex-direction: column; gap: 16px; }
 }
 
-/* touch devices: keep the bar above the joystick and action buttons */
+/* touch devices: the dock sits in a slim column on the right edge,
+   above the UP / DOWN / INSPECT buttons — nothing covers the view */
 @media (pointer: coarse) {
-  #bottom-bar { bottom: 196px; }
+  #mini-dock {
+    left: auto; right: calc(20px + env(safe-area-inset-right, 0px));
+    bottom: calc(104px + env(safe-area-inset-bottom, 0px));
+    transform: none; flex-direction: column; gap: 8px;
+  }
+  .dock-btn { width: 42px; height: 42px; }
   #hints { display: none; }
   #prompt { bottom: 30%; }
   #solar { display: none; }

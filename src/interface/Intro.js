@@ -67,10 +67,11 @@ export class Intro {
     letters.forEach((s, i) => {
       T.push(setTimeout(() => { s.classList.add('on'); }, 900 + i * 130));
     });
+    // project line + description: LAVANDA SPACE MUSIC — ambient album 2025
     T.push(setTimeout(() => root.classList.add('on-tag'), 2900));
     // burst: letters dissolve into drifting particles
-    T.push(setTimeout(() => this._burst(letters), 5600));
-    T.push(setTimeout(() => this.finish(), 8200));
+    T.push(setTimeout(() => this._burst(letters), 6600));
+    T.push(setTimeout(() => this.finish(), 9800));
 
     const skip = () => this.finish();
     this.el.skip.addEventListener('click', skip);
