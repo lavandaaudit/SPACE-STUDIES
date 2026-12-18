@@ -145,11 +145,6 @@ kbd {
 #vignette { position: absolute; inset: 0; background: radial-gradient(ellipse at center, transparent 52%, rgba(0,0,0,.5) 100%); }
 #brand-mini { position: absolute; top: 24px; left: 30px; font-family: var(--disp); font-size: 15px; letter-spacing: .4em; color: rgba(239,230,216,.85); }
 #brand-mini span { font-family: var(--mono); font-size: 8px; letter-spacing: 3px; color: rgba(239,230,216,.4); margin-left: 12px; }
-#brand-mini em {
-  display: block; font-style: normal; margin-top: 7px;
-  font-family: var(--mono); font-size: 7.5px; letter-spacing: 2.5px;
-  color: var(--accent); opacity: .8;
-}
 #crosshair { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
 .ch-dot { position: absolute; left: -1.5px; top: -1.5px; width: 3px; height: 3px; border-radius: 50%; background: rgba(255,255,255,.85); box-shadow: 0 0 6px rgba(255,255,255,.7); }
 .ch-ring { position: absolute; left: -13px; top: -13px; width: 26px; height: 26px; border-radius: 50%; border: 1px solid rgba(255,255,255,.16); transition: border-color .4s, box-shadow .4s; }
@@ -178,25 +173,33 @@ kbd {
 #hints { position: absolute; left: 50%; bottom: 64px; transform: translateX(-50%); display: flex; gap: 22px; font-family: var(--mono); font-size: 8.5px; letter-spacing: 2px; color: rgba(239,230,216,.4); white-space: nowrap; }
 #hints b { color: rgba(239,230,216,.75); font-weight: 400; }
 
-/* ==================== AUTOPILOT CINEMA NOTE ====================
-   One quiet line while the drift begins — no buttons, no icons. */
-#cinema-note {
-  position: fixed; left: 50%; bottom: calc(12% + env(safe-area-inset-bottom, 0px));
+/* ==================== MINI DOCK (music · controls · autopilot · fullscreen) ====================
+   Tiny round buttons on the bottom edge — they never cover the flight view. */
+#mini-dock {
+  position: absolute; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px));
   transform: translateX(-50%);
-  text-align: center; z-index: 70; pointer-events: none;
-  font-family: var(--mono); font-size: 10px; letter-spacing: 3.5px;
-  color: rgba(239,230,216,.6); opacity: 0; transition: opacity 1.4s ease;
-  white-space: nowrap; max-width: 94vw;
+  display: flex; align-items: center; gap: 7px; pointer-events: auto; z-index: 5;
 }
-#cinema-note span { display: block; margin-top: 9px; font-size: 7.5px; letter-spacing: 2.5px; color: rgba(239,230,216,.32); }
-#cinema-note.show { opacity: 1; }
+.dock-btn {
+  width: 40px; height: 40px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(4,4,8,.55); border: 1px solid rgba(239,230,216,.22);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  color: var(--ink-dim); font-size: 15px; line-height: 1;
+  transition: border-color .3s, color .3s, background .3s, transform .15s;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+.dock-btn:hover { border-color: rgba(239,230,216,.5); color: var(--ink); }
+.dock-btn:active { background: rgba(240,162,74,.18); border-color: var(--accent); color: var(--accent); transform: scale(.92); }
+.dock-btn.on { border-color: var(--accent); color: var(--accent); box-shadow: 0 0 12px rgba(240,162,74,.3); }
+.dock-btn.off { opacity: .42; }
 .menu-item.off { opacity: .45; }
 
 /* ==================== CONTROLS PANEL ==================== */
 #controls-panel {
   position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
   width: min(760px, 92vw); max-height: 86vh; overflow-y: auto;
-  z-index: 86; background: rgba(6,5,9,.92); border: 1px solid rgba(239,230,216,.18);
+  z-index: 80; background: rgba(6,5,9,.92); border: 1px solid rgba(239,230,216,.18);
   backdrop-filter: blur(10px); box-shadow: 0 30px 80px rgba(0,0,0,.7);
 }
 .cp-body { display: flex; gap: 26px; flex-wrap: wrap; padding-bottom: 26px; }
@@ -319,7 +322,7 @@ kbd {
   #insp-nav { right: 22px; bottom: 84px; }
   #insp-close { top: 18px; right: 20px; }
   #quest { top: 50px; left: 20px; font-size: 8px; }
-  .tbtns { max-width: calc(100vw - 150px); flex-wrap: wrap; justify-content: flex-end; }
+  .dock-btn { width: 36px; height: 36px; font-size: 13px; }
   #hints { gap: 12px; flex-wrap: wrap; justify-content: center; white-space: normal; max-width: 92vw; bottom: 60px; }
   #solar { bottom: 40px; left: 20px; }
   #speed { bottom: 40px; right: 20px; }
@@ -327,17 +330,20 @@ kbd {
   .cp-body { flex-direction: column; gap: 16px; }
 }
 
-/* touch devices: only the flight controls stay — no dock, no icons.
-   The MENU button joins UP / DOWN / INSPECT on the bottom edge. */
+/* touch devices: the dock sits in a slim column on the right edge,
+   above the UP / DOWN / INSPECT buttons — nothing covers the view */
 @media (pointer: coarse) {
+  #mini-dock {
+    left: auto; right: calc(20px + env(safe-area-inset-right, 0px));
+    bottom: calc(104px + env(safe-area-inset-bottom, 0px));
+    transform: none; flex-direction: column; gap: 8px;
+  }
+  .dock-btn { width: 42px; height: 42px; }
   #hints { display: none; }
   #prompt { bottom: 30%; }
   #solar { display: none; }
   #speed { top: 112px; right: 20px; bottom: auto; font-size: 8px; }
   #brand-mini { font-size: 13px; }
-  #brand-mini em { font-size: 6.5px; letter-spacing: 2px; }
-  .tbtn { padding: 13px 14px; }
-  .tbtn.wide { padding: 13px 18px; }
 }
 
 /* hidden YouTube radio iframe — visible enough to keep playing */

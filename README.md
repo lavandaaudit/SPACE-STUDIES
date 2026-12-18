@@ -59,7 +59,7 @@ All paths are relative, so it also works from a project subpath
 
 | Input | Action |
 | --- | --- |
-| **01 AUTOPILOT** (menu) | pure cinema — the world drifts slowly through the galaxies, approaching the paintings; the album plays. **Nothing can be controlled and no interface is shown**; ESC / G (or a short tap on a phone) returns to the menu |
+| **01 AUTOPILOT** (menu) | sit back — the world drifts slowly through the galaxies, approaching the paintings; the album plays. Any move returns manual control |
 | **02 RESUME FLIGHT** (menu) | free flight: you fly yourself, to the music |
 | **W A S D** | move forward / left / back / right |
 | **Mouse** | look (click the canvas to lock the pointer) |
@@ -69,19 +69,18 @@ All paths are relative, so it also works from a project subpath
 | **E** | inspect the nearby painting / close inspection |
 | **Wheel (inspecting)** | zoom into the artwork |
 | **← / → (inspecting)** | previous / next artwork |
-| **G** | autopilot on / off (during free flight) |
-| **ESC** | exit inspection / open the menu / (in the menu) resume flight |
+| **ESC** | exit inspection / autopilot / pause menu |
 | **M** | album on / off |
 | **F** | fullscreen on / off |
-| **Menu (pause)** | ESC opens it; items 01–06: autopilot · resume flight · collection · about · music · controls; ⛶ fullscreen at the top right |
-| **Touch** | left joystick — move, drag — look, MENU / UP / DOWN / INSPECT buttons on the bottom edge; in autopilot a short tap returns to the menu |
+| **Bottom dock** | tiny buttons on the bottom edge: album volume (tap = louder / quieter / mute) · controls · autopilot · fullscreen. On phones the dock sits as a slim column on the right edge — it never covers the flight |
+| **Touch** | left joystick — move, drag — look, UP / DOWN / INSPECT buttons |
 
 ## Mobile & desktop
 
-- **Fullscreen** — the ⛶ button in the menu or the **F** key expands the
-  page to the whole screen. If the browser cannot go fullscreen (iPhone
-  Safari), the button simply hides itself; add the page to the Home Screen
-  for a fullscreen experience there.
+- **Fullscreen** — the ⛶ button (in the menu and on the dock) or the **F**
+  key expands the page to the whole screen. If the browser cannot go
+  fullscreen (iPhone Safari), the button simply hides itself; add the page
+  to the Home Screen for a fullscreen experience there.
 - **The display stays awake** — the page holds a Screen Wake Lock while you
   are inside the universe, so the screen does not dim mid-flight.
 - Responsive interface: the menu, splash screen and HUD adapt from phones
@@ -144,8 +143,9 @@ the galaxy counter (I, II, III…) remembers your jumps.
   If YouTube is unavailable or blocked, a **generative synth engine** takes
   over seamlessly — pads tuned to each world, sub bass, dreamy bells.
 - Volume: the menu item **05 MUSIC ON/OFF** (or key **M**) switches the
-  album on or off — there are no sound buttons on the flight screen; the
-  album is either playing or silent, everything else lives in the menu.
+  album, and the small speaker button on the bottom dock cycles
+  **louder → quieter → mute** (menu 01/02 now start the flight, so volume
+  lives on the dock). The level is remembered in localStorage.
 - To point the radio at a different channel or video, edit `YT_CHANNEL_ID` /
   `YT_VIDEO_ID` at the top of `src/audio/AudioManager.js` (videos must allow
   embedding — check via

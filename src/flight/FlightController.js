@@ -21,11 +21,8 @@ export class FlightController {
     this.onEscape = null;
     this.onAnyInput = null;
     this.onTourEnd = null;
-    this.onAutopilotKey = null;
     this.enabled = false;
     this._tour = null;
-    this._tourExitTo = 'menu';
-    this._tourTap = null;
 
     this._touch = {
       joystick: null,
@@ -41,17 +38,12 @@ export class FlightController {
     window.addEventListener('keydown', (e) => {
       if (e.repeat) return;
       const k = e.code;
-      // pure cinema: during the tour the traveler only watches and listens —
-      // no key steers anything; ESC / G leave the autopilot
-      if (this.mode === 'tour') {
-        if ((k === 'Escape' || k === 'KeyG') && this._tour) this.stopTour();
-        return;
-      }
+      // any key cancels the ambient autopilot
+      if (this.mode === 'tour' && this._tour) { this.stopTour(); return; }
       this.keys.add(k);
       if (k === 'KeyE' && this.onInteract) this.onInteract();
       if (k === 'Escape' && this.onEscape) this.onEscape();
       if (k === 'KeyM' && this.onToggleSound) this.onToggleSound();
-      if (k === 'KeyG' && this.onAutopilotKey) this.onAutopilotKey();
       if (k === 'Space') e.preventDefault();
       if (this.onAnyInput) this.onAnyInput();
     });
@@ -102,7 +94,7 @@ export class FlightController {
       const stick = document.getElementById('joy-stick');
       joy.addEventListener('touchstart', (e) => {
         e.preventDefault();
-        if (this.mode === 'tour') return; // autopilot: nothing to control
+        if (this.mode === 'tour' && this._tour) { this.stopTour(); return; }
         const t = e.changedTouches[0];
         this._touch.joystick = { id: t.identifier, cx: t.clientX, cy: t.clientY };
       }, { passive: false });
@@ -127,25 +119,13 @@ export class FlightController {
       joy.addEventListener('touchend', joyEnd);
       joy.addEventListener('touchcancel', joyEnd);
 
-      // look drag on the rest of the screen; during the tour a short tap
-      // (no drag) is the only gesture — it brings the menu back
+      // look drag on the rest of the screen
       this.dom.addEventListener('touchstart', (e) => {
-        if (this.mode === 'tour') {
-          const t0 = e.changedTouches[0];
-          this._tourTap = { id: t0.identifier, x: t0.clientX, y: t0.clientY, t0: performance.now(), moved: false };
-          return;
-        }
+        if (this.mode === 'tour' && this._tour) { this.stopTour(); return; }
         const t = e.changedTouches[0];
         this._touch.look = { id: t.identifier, x: t.clientX, y: t.clientY };
       }, { passive: true });
       this.dom.addEventListener('touchmove', (e) => {
-        if (this._tourTap) {
-          const tt = Array.from(e.changedTouches).find(x => x.identifier === this._tourTap.id);
-          if (tt && (Math.abs(tt.clientX - this._tourTap.x) > 14 || Math.abs(tt.clientY - this._tourTap.y) > 14)) {
-            this._tourTap.moved = true;
-          }
-          return;
-        }
         if (!this._touch.look) return;
         const t = Array.from(e.changedTouches).find(x => x.identifier === this._touch.look.id);
         if (!t) return;
@@ -159,14 +139,6 @@ export class FlightController {
           -CONFIG.flight.pitchLimit, CONFIG.flight.pitchLimit);
       }, { passive: true });
       this.dom.addEventListener('touchend', (e) => {
-        if (this._tourTap && Array.from(e.changedTouches).some(x => x.identifier === this._tourTap.id)) {
-          const tap = this._tourTap;
-          this._tourTap = null;
-          if (!tap.moved && performance.now() - tap.t0 < 500 && this.mode === 'tour' && this._tour) {
-            this.stopTour();
-          }
-          return;
-        }
         if (this._touch.look && Array.from(e.changedTouches).some(x => x.identifier === this._touch.look.id)) {
           this._touch.look = null;
         }
@@ -303,17 +275,16 @@ export class FlightController {
   cancelAutopilot() { this.mode = 'flight'; }
 
   /* ---------------- ambient autopilot (the tour) ----------------
-     Pure cinema: the traveler sits back, watches and listens — the
-     interface is fully hidden and no input steers the camera. Only
-     ESC / G (keyboard) or a short tap (touch) leaves the tour. */
-  startTour(curve, speed = 9, exitTo = 'menu') {
+     The traveler sits back and drifts slowly along the grand route
+     through all worlds; the album keeps playing. Any input returns
+     manual control. */
+  startTour(curve, speed = 9) {
     this._tour = {
       curve,
       len: curve.getLength(),
       t: Math.random() * curve.getLength() * 0.12,
       speed,
     };
-    this._tourExitTo = exitTo; // where a tap / ESC / G returns to: 'menu' | 'flight'
     this.mode = 'tour';
     this.enabled = false;
     if (document.pointerLockElement) document.exitPointerLock();
