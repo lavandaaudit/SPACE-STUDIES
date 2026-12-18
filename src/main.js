@@ -169,13 +169,15 @@ let started = false;
 
 function enterFlight(autopilot = false) {
   flight.setMode(autopilot ? 'tour' : 'flight');
-  hud.show();
+  // pure cinema: during the autopilot not a single icon stays on screen
+  if (autopilot) hud.hide(); else hud.show();
   menu.hide();
   // the music wakes the moment the traveler appears in the world
   audio.startWorld();
   quest.begin();
   // the display stays awake while the traveler is inside the universe
   requestWakeLock();
+  if (autopilot) showCinemaNote();
 }
 
 flight.onEnter = enterFlight;
@@ -186,14 +188,21 @@ menu.onEnter = () => {
   enterFlight();
 };
 
-// menu item 01 — AUTOPILOT: sit back, the world drifts past the galaxies,
-// the album plays. Any key / touch / joystick move returns manual control.
+// menu item 01 — AUTOPILOT: sit back, watch and listen. The world drifts
+// past the galaxies by itself; nothing on screen, nothing to press.
 menu.onAutopilot = () => {
   started = true;
   enterFlight(true);
-  flight.startTour(buildTourCurve());
-  setApLabel(true);
-  hud.toast('AUTOPILOT — DRIFTING THROUGH THE UNIVERSE. ANY MOVE RETURNS CONTROL.', 5200);
+  flight.startTour(buildTourCurve(), 9, 'menu');
+};
+
+// G key during free flight — switch the autopilot on
+flight.onAutopilotKey = () => {
+  if (flight.mode === 'flight') {
+    flight.startTour(buildTourCurve(), 9, 'flight');
+    hud.hide();
+    showCinemaNote();
+  }
 };
 
 menu.onFlyTo = (id) => {
@@ -257,12 +266,20 @@ flight.onEscape = () => {
   } else if (flight.mode === 'autopilot') {
     flight.cancelAutopilot();
     flight.setMode('flight');
-  } else if (flight.mode === 'tour') {
-    flight.stopTour();
   } else if (flight.mode === 'flight') {
     flight.setMode('menu');
     menu.show();
     hud.hide();
+  } else if (flight.mode === 'menu' && menu.entered) {
+    // ESC in the pause menu — if a modal is open, its own handler closes it
+    // first; otherwise ESC returns to free flight
+    const modalOpen = [menu.el.collection, menu.el.about]
+      .some(m => m && !m.classList.contains('hidden'));
+    if (!modalOpen) {
+      menu.hide();
+      flight.setMode('flight');
+      hud.show();
+    }
   }
 };
 
@@ -284,43 +301,17 @@ flight.onToggleSound = () => {
   menu.setMusicLabel(on);
 };
 
-// ---- mini dock (bottom edge): music · controls · autopilot · fullscreen ----
-// album volume — one press cycles: louder / quieter / mute
-const VOL_LEVELS = [1, 0.6, 0.3, 0];
-let volIdx = parseInt(localStorage.getItem('ibonarium-vol-level') ?? '0', 10);
-if (!(volIdx >= 0 && volIdx < VOL_LEVELS.length)) volIdx = 0;
-function applyVolumeLevel() {
-  const v = VOL_LEVELS[volIdx];
-  audio.setMusicVolume(0.7 * v);
-  if (v > 0 && !audio.musicOn) menu.setMusicLabel(audio.toggleMusic());
-  localStorage.setItem('ibonarium-vol-level', String(volIdx));
-  const icon = document.getElementById('vol-icon');
-  if (icon) icon.innerHTML = v === 0 ? '&#128263;' : '&#128266;';
-  const musicBtn = document.getElementById('dock-music');
-  if (musicBtn) musicBtn.classList.toggle('off', v === 0);
-}
-const musicBtn = document.getElementById('dock-music');
-if (musicBtn) {
-  musicBtn.addEventListener('click', () => {
-    volIdx = (volIdx + 1) % VOL_LEVELS.length;
-    applyVolumeLevel();
-    hud.toast(VOL_LEVELS[volIdx] === 0 ? 'ALBUM SILENT' : `ALBUM VOLUME — ${Math.round(VOL_LEVELS[volIdx] * 100)}%`, 1500);
-  });
-  applyVolumeLevel();
-}
-
-// ---- controls panel (dock) ----
+// ---- controls panel — opened from the menu (item 06 CONTROLS) ----
 const controlsPanel = document.getElementById('controls-panel');
 function toggleControls(show) {
   if (!controlsPanel) return;
   const open = show ?? controlsPanel.classList.contains('hidden');
   controlsPanel.classList.toggle('hidden', !open);
 }
-const dockControls = document.getElementById('dock-controls');
-if (dockControls) dockControls.addEventListener('click', () => toggleControls());
 if (controlsPanel) {
   controlsPanel.querySelector('[data-close]').addEventListener('click', () => toggleControls(false));
 }
+menu.onControls = () => toggleControls();
 
 // ---- ambient autopilot: slow drift along the grand route, album plays ----
 // The route visits every world and glides up close to one painting of each —
@@ -340,20 +331,43 @@ function buildTourCurve() {
   }
   return new THREE.CatmullRomCurve3(pts, true, 'catmullrom', 0.5);
 }
-const apBtn = document.getElementById('dock-autopilot');
-function setApLabel(on) {
-  if (apBtn) apBtn.classList.toggle('on', on);
-}
-flight.onTourEnd = () => { setApLabel(false); hud.toast('MANUAL CONTROL', 1600); };
-if (apBtn) apBtn.addEventListener('click', () => {
-  if (flight.mode === 'tour') {
-    flight.stopTour();
-  } else if (flight.mode === 'flight') {
-    flight.startTour(buildTourCurve());
-    setApLabel(true);
-    hud.toast('AUTOPILOT — DRIFTING THROUGH THE UNIVERSE. ANY MOVE RETURNS CONTROL.', 5200);
+
+// leaving the pure-cinema autopilot (ESC / G / a short tap on a phone):
+// back to the menu it started from — or straight into free flight
+// when the autopilot was switched on with G during the flight
+flight.onTourEnd = () => {
+  if (flight._tourExitTo === 'flight') {
+    flight.setMode('flight');
+    hud.show();
+  } else {
+    flight.setMode('menu');
+    menu.show();
   }
-});
+};
+
+// ---- autopilot cinema note — the only line seen while the world drifts ----
+const cinemaNoteEl = document.getElementById('cinema-note');
+let cinemaTimer = null;
+function showCinemaNote() {
+  if (!cinemaNoteEl) return;
+  cinemaNoteEl.classList.remove('show');
+  void cinemaNoteEl.offsetWidth; // restart the fade
+  cinemaNoteEl.classList.add('show');
+  clearTimeout(cinemaTimer);
+  cinemaTimer = setTimeout(() => cinemaNoteEl.classList.remove('show'), 6500);
+}
+
+// ---- MENU touch button (bottom edge, next to UP / DOWN / INSPECT) ----
+const touchMenuBtn = document.getElementById('t-menu');
+if (touchMenuBtn) {
+  touchMenuBtn.addEventListener('click', () => {
+    if (flight.mode === 'flight') {
+      flight.setMode('menu');
+      menu.show();
+      hud.hide();
+    }
+  });
+}
 
 // ---- fullscreen (phone & desktop) + keep the screen awake ----
 const FS_ELEMENT = document.documentElement;
@@ -372,24 +386,20 @@ function toggleFullscreen() {
     }
   } catch (e) { /* browser refused — the button simply stays quiet */ }
 }
-const dockFs = document.getElementById('dock-fs');
 const menuFs = document.getElementById('menu-fs');
 if (!fsSupported) {
-  if (dockFs) dockFs.style.display = 'none';
   if (menuFs) menuFs.style.display = 'none';
 } else {
-  if (dockFs) dockFs.addEventListener('click', toggleFullscreen);
   if (menuFs) menuFs.addEventListener('click', toggleFullscreen);
   const fsKey = (e) => {
     if (e.code === 'KeyF' && !e.metaKey && !e.ctrlKey && !e.altKey) toggleFullscreen();
   };
   window.addEventListener('keydown', fsKey);
   document.addEventListener('fullscreenchange', () => {
-    if (dockFs) dockFs.classList.toggle('on', isFullscreen());
     if (menuFs) menuFs.classList.toggle('on', isFullscreen());
   });
   document.addEventListener('webkitfullscreenchange', () => {
-    if (dockFs) dockFs.classList.toggle('on', isFullscreen());
+    if (menuFs) menuFs.classList.toggle('on', isFullscreen());
   });
 }
 

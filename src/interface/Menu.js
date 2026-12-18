@@ -1,6 +1,6 @@
-// Menu + Collection + About overlays. The album is the only voice of the
-// gallery: the menu offers AUTOPILOT (sit back and listen) and RESUME FLIGHT
-// (fly yourself to the music), plus the music on/off toggle.
+// Menu + Collection + About + Controls overlays. The album is the only voice
+// of the gallery: the menu holds AUTOPILOT (sit back and listen), RESUME
+// FLIGHT (fly yourself to the music), the music toggle and CONTROLS.
 
 export class Menu {
   constructor(collection, audio) {
@@ -11,6 +11,8 @@ export class Menu {
       collectionBtn: document.getElementById('m-collection'),
       aboutBtn: document.getElementById('m-about'),
       music: document.getElementById('m-music'),
+      controlsBtn: document.getElementById('m-controls'),
+      controls: document.getElementById('controls-panel'),
       collection: document.getElementById('collection'),
       about: document.getElementById('about'),
       grid: document.getElementById('collection-grid'),
@@ -19,6 +21,7 @@ export class Menu {
     this.onAutopilot = null;   // 01 — the world drifts by itself, the album plays
     this.onEnter = null;       // 02 — resume free flight
     this.onFlyTo = null;
+    this.onControls = null;    // 06 — the "how to travel" panel
     this.audio = audio;
     this.zoneColors = collection.zones.map(z => z.palette.accent);
     this._buildGrid(collection);
@@ -39,6 +42,7 @@ export class Menu {
     });
     this.el.collectionBtn.addEventListener('click', () => this.openModal(this.el.collection));
     this.el.aboutBtn.addEventListener('click', () => this.openModal(this.el.about));
+    this.el.controlsBtn.addEventListener('click', () => this.onControls && this.onControls());
 
     this.el.music.addEventListener('click', () => {
       this.audio.toggleMusic();
