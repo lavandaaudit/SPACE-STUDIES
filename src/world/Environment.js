@@ -1,8 +1,31 @@
 import * as THREE from 'three';
 
-// A pure, luminous universe: planets, pale moons, the pearl sphere, portal
+// A pure, luminous universe: planets, moons, the pearl sphere, portal
 // rings and cosmic dust — plus the transparent video holograms of the
 // Cosmic Web. No rocks, no ruins, no solid clutter: only light and nebulas.
+
+// Every planet wears a REAL free texture (Solar System Scope, CC BY 4.0):
+// Jupiter, Saturn, Mars, Mercury, Neptune, Earth, Venus and the Moon.
+// The textures are tinted toward the world's palette so the surfaces stay
+// detailed but the colors belong to their galaxy. If a texture file fails
+// to load (offline), the procedural canvas texture stays in its place.
+const TEX_DIR = 'assets/textures/';
+const texLoader = new THREE.TextureLoader();
+
+function upgradeToRealTexture(mat, file, aniso = 8) {
+  texLoader.load(
+    TEX_DIR + file,
+    (tex) => {
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = aniso;
+      mat.map = tex;
+      if (mat.emissiveMap) mat.emissiveMap = tex;
+      mat.needsUpdate = true;
+    },
+    undefined,
+    () => { /* offline — the procedural texture keeps the planet alive */ }
+  );
+}
 
 function canvasTexture(w, h, draw) {
   const c = document.createElement('canvas');
@@ -162,32 +185,36 @@ export class Environment {  constructor(worldGroup, collection) {
     }
   }
 
-  /* ---------------- planets (only the large ones remain) ---------------- */
+  /* ---------------- planets (real textures, one giant per world) ---------------- */
   buildPlanets(zones) {
     const approach = zones.map((z, i) => {
       const from = i === 0 ? this.spawn : zones[i - 1].center;
       return z.center.clone().sub(from).normalize();
     });
     const specs = [
-      { zone: 0, r: 104, hueA: 18, hueB: 42, banded: true },
-      { zone: 1, r: 74, hueA: 288, hueB: 320, banded: false },
-      { zone: 3, r: 88, hueA: 205, hueB: 225, banded: false },
-      { zone: 4, r: 66, hueA: 352, hueB: 12, banded: false },
-      { zone: 6, r: 92, hueA: 40, hueB: 55, banded: true },
-      { zone: 7, r: 70, hueA: 190, hueB: 210, banded: false },
-      { zone: 8, r: 76, hueA: 330, hueB: 350, banded: false },
+      { zone: 0, r: 104, tex: '2k_jupiter.jpg',  tint: '#ffd9a6', hueA: 18,  hueB: 42,  banded: true },
+      { zone: 1, r: 74,  tex: '2k_mercury.jpg',  tint: '#d9a6ff', hueA: 288, hueB: 320, banded: false },
+      { zone: 3, r: 88,  tex: '2k_neptune.jpg',  tint: '#a6c4ff', hueA: 205, hueB: 225, banded: false },
+      { zone: 4, r: 66,  tex: '2k_mars.jpg',     tint: '#ffb3a0', hueA: 352, hueB: 12,  banded: false },
+      { zone: 6, r: 92,  tex: '2k_saturn.jpg',   tint: '#ffe9b3', hueA: 40,  hueB: 55,  banded: true },
+      { zone: 7, r: 70,  tex: '2k_earth_daymap.jpg', tint: '#a6f2ff', hueA: 190, hueB: 210, banded: false },
+      { zone: 8, r: 76,  tex: '2k_venus_atmosphere.jpg', tint: '#ffc9dc', hueA: 330, hueB: 350, banded: false },
     ];
+    // worlds that get a cratered moon on a slow orbit
+    const MOONS = { 0: 1, 4: 1, 6: 1 };
     const sideCount = {};
     for (const s of specs) {
       const z = zones[s.zone];
       if (!z) continue;
       const geo = new THREE.SphereGeometry(s.r, 64, 48);
-      const tex = planetTexture(s.hueA, s.hueB, s.banded);
+      const tex = planetTexture(s.hueA, s.hueB, s.banded);   // instant + offline fallback
       const mat = new THREE.MeshStandardMaterial({
         map: tex,
-        emissive: 0x8a8fa0, emissiveMap: tex, emissiveIntensity: 0.3,
+        color: new THREE.Color(s.tint),   // subtle tint toward the world palette
+        emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.3,
         roughness: 0.82, metalness: 0.02,
       });
+      upgradeToRealTexture(mat, s.tex);
       const planet = new THREE.Mesh(geo, mat);
       sideCount[s.zone] = (sideCount[s.zone] || 0) + 1;
       const side = sideCount[s.zone] % 2 === 1 ? 1 : -1;
@@ -211,7 +238,37 @@ export class Environment {  constructor(worldGroup, collection) {
       halo.scale.setScalar(s.r * 2.9);
       halo.position.copy(planet.position);
       this.group.add(halo);
+
+      // cratered moons on slow, slightly tilted orbits
+      const moonCount = MOONS[s.zone] || 0;
+      for (let m = 0; m < moonCount; m++) this.buildMoon(planet, s.r, m);
     }
+  }
+
+  /* ---------------- a cratered moon orbiting a planet ----------------
+     Real lunar surface (Solar System Scope, CC BY 4.0); procedural
+     regolith as the instant fallback. Small, slow, a little tilted. */
+  buildMoon(planet, planetR, idx) {
+    const geo = new THREE.SphereGeometry(planetR * 0.16, 40, 28);
+    const tex = planetTexture(215, 225, false);   // gray-ish fallback
+    const mat = new THREE.MeshStandardMaterial({
+      map: tex,
+      emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.42,
+      roughness: 0.95, metalness: 0,
+    });
+    upgradeToRealTexture(mat, '2k_moon.jpg');
+    const moon = new THREE.Mesh(geo, mat);
+    const pivot = new THREE.Group();
+    pivot.rotation.set(
+      (idx % 2 ? 1 : -1) * (0.18 + Math.random() * 0.14),
+      Math.random() * Math.PI * 2,
+      (Math.random() - 0.5) * 0.22
+    );
+    moon.position.x = planetR * 1.55;
+    pivot.add(moon);
+    pivot.position.copy(planet.position);
+    this.group.add(pivot);
+    this.anim.push({ obj: pivot, fn: (t, dt) => { pivot.rotation.y += dt * 0.05; moon.rotation.y -= dt * 0.03; } });
   }
 
   /* ---------------- per-zone props ---------------- */

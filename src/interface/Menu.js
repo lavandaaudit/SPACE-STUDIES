@@ -1,6 +1,8 @@
 // Menu + Collection + About overlays. The album is the only voice of the
 // gallery: the menu offers AUTOPILOT (sit back and listen) and RESUME FLIGHT
 // (fly yourself to the music), plus the music on/off toggle.
+// On a computer the mouse is a head-tracker, so the menu answers to keys
+// 1-5 as well as clicks.
 
 export class Menu {
   constructor(collection, audio) {
@@ -43,6 +45,24 @@ export class Menu {
     this.el.music.addEventListener('click', () => {
       this.audio.toggleMusic();
       this._syncAudioUI();
+    });
+
+    // desktop keyboard adapter: the mouse here is a head-tracker, so the
+    // menu items also answer to number keys — 01 AUTOPILOT, 02 RESUME
+    // FLIGHT, 03 COLLECTION, 04 ABOUT, 05 MUSIC. Only while the menu is
+    // on screen (music has its own M key everywhere else).
+    window.addEventListener('keydown', (e) => {
+      if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (!this.visible) return;
+      const map = {
+        Digit1: 'autopilot', Numpad1: 'autopilot',
+        Digit2: 'fly', Numpad2: 'fly',
+        Digit3: 'collectionBtn', Numpad3: 'collectionBtn',
+        Digit4: 'aboutBtn', Numpad4: 'aboutBtn',
+        Digit5: 'music', Numpad5: 'music',
+      };
+      const el = map[e.code] && this.el[map[e.code]];
+      if (el) el.click();
     });
 
     for (const modal of [this.el.collection, this.el.about]) {

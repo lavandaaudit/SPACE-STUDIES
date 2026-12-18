@@ -3,13 +3,15 @@
 An immersive 3D art gallery for GitHub Pages. Not a conventional website — a
 surreal universe where visitors freely fly through outer space and discover
 original oil paintings and living video canvases floating inside their own
-living nebulae, among planets, auroras, fractal holograms and the Cosmic Web.
+living nebulae, among planets with real planetary surfaces, auroras and
+the Cosmic Web.
 
 **The gallery is the album.** It is built around **AMBIENTWORK.2025**, the
 ambient album of 2025 by the project **Lavanda Space Music** — the music
-plays by itself while you travel. Press **01 AUTOPILOT** in the menu and the
-universe drifts slowly past the galaxies while the album plays; press
-**02 RESUME FLIGHT** to fly yourself, to the music.
+plays by itself while you travel. Press **01 AUTOPILOT** in the menu (or key
+**1**) and the universe drifts slowly past the galaxies while the album
+plays — one-way, nothing interrupts it; press **02 RESUME FLIGHT** to fly
+yourself, to the music.
 
 **Stack:** Three.js (r160, vendored) · vanilla ES Modules · WebGL · zero build
 step · zero backend · zero paid APIs. All assets are local.
@@ -59,20 +61,21 @@ All paths are relative, so it also works from a project subpath
 
 | Input | Action |
 | --- | --- |
-| **01 AUTOPILOT** (menu) | sit back — the world drifts slowly through the galaxies, approaching the paintings; the album plays. Any move returns manual control |
-| **02 RESUME FLIGHT** (menu) | free flight: you fly yourself, to the music |
+| **01 AUTOPILOT** (menu, key **1**) | sit back — ONE WAY: the world drifts slowly through the galaxies, approaching the paintings; the album plays. No input can interrupt it — only autopilot and music exist in that mode |
+| **02 RESUME FLIGHT** (menu, key **2**) | free flight: you fly yourself, to the music |
 | **W A S D** | move forward / left / back / right |
-| **Mouse** | look (click the canvas to lock the pointer) |
-| **Space** | ascend |
-| **Shift** | descend |
+| **Mouse** | look (the head follows the mouse; click the canvas to lock the pointer) |
 | **Mouse wheel** | flight speed ×0.2 … ×9 |
 | **E** | inspect the nearby painting / close inspection |
+| **P** | start the autopilot (same one-way drift) |
+| **H** | open / close the controls panel |
 | **Wheel (inspecting)** | zoom into the artwork |
 | **← / → (inspecting)** | previous / next artwork |
-| **ESC** | exit inspection / autopilot / pause menu |
+| **ESC** | exit inspection / pause menu (in autopilot it does nothing — the drift continues) |
 | **M** | album on / off |
 | **F** | fullscreen on / off |
-| **Bottom dock** | tiny buttons on the bottom edge: album volume (tap = louder / quieter / mute) · controls · autopilot · fullscreen. On phones the dock sits as a slim column on the right edge — it never covers the flight |
+| **1 – 5 (menu open)** | menu items: autopilot · flight · collection · about · music |
+| **On-screen buttons** | phones/tablets only: album volume (tap = louder / quieter / mute) · controls · autopilot · fullscreen, in a slim column on the right edge. A computer answers to keys — the on-screen dock stays out of the way of the head-tracker mouse. In autopilot mode the buttons step back — only music (and fullscreen) remain |
 | **Touch** | left joystick — move, drag — look, UP / DOWN / INSPECT buttons |
 
 ## Mobile & desktop
@@ -107,8 +110,12 @@ All paths are relative, so it also works from a project subpath
   reveals the description and the painting the memory keeps.
 - **The flow of time** — a luminous river of moments running along the
   journey between the worlds, plus three great clock-rings with tick marks.
-- **Fractal holograms** — five animated Julia-set gates morphing forever in
-  different corners of the galaxy.
+- **Planets & moons with real surfaces** — every giant wears a real free
+  texture of our Solar System: Jupiter, Saturn, Mars, Mercury, Neptune,
+  Earth, Venus and the Moon (Solar System Scope, CC BY 4.0), tinted toward
+  each world's palette; cratered moons orbit three of the giants, and the
+  moon opposite the sun is a real lunar disc. If a texture file cannot
+  load, a procedural surface takes its place.
 - **Auroras & meteors** — breathing light curtains over every world and
   streaks crossing the deep.
 - **2 rifts** — torn worlds ("The Torn Galaxy", "The Carp Rift"), twice the
@@ -132,24 +139,25 @@ the galaxy counter (I, II, III…) remembers your jumps.
 ## Music & sound
 
 - **AMBIENTWORK.2025 by Lavanda Space Music** — the ambient album of 2025 —
-  is the only voice of the gallery. The **music wakes by itself** the moment
-  you appear in the world (triggered by the menu click, so no autoplay
-  problems). Chimes and quest fanfares stay silent: the SOUND toggle has been
-  removed, the album is all you hear.
+  is the only voice of the gallery, and the gallery has **no other sound at
+  all**: no engine hum, no effects, no chimes. The **music wakes by itself**
+  the moment you appear in the world (triggered by the menu click, so no
+  autoplay problems).
 - Music source: the gallery's own channel — **[lavanda space music]
   (https://www.youtube.com/@lavandaspacemusic)** — played as a hidden
   YouTube radio through the channel's uploads playlist, so every new video
-  published on the channel joins the gallery automatically.
-  If YouTube is unavailable or blocked, a **generative synth engine** takes
-  over seamlessly — pads tuned to each world, sub bass, dreamy bells.
+  published on the channel joins the gallery automatically. If YouTube is
+  unavailable or blocked, the gallery simply stays silent — there is no
+  substitute voice and never will be.
 - Volume: the menu item **05 MUSIC ON/OFF** (or key **M**) switches the
-  album, and the small speaker button on the bottom dock cycles
-  **louder → quieter → mute** (menu 01/02 now start the flight, so volume
-  lives on the dock). The level is remembered in localStorage.
+  album, and the small speaker button on the dock (phones) cycles
+  **louder → quieter → mute**. The level is remembered in localStorage.
 - To point the radio at a different channel or video, edit `YT_CHANNEL_ID` /
   `YT_VIDEO_ID` at the top of `src/audio/AudioManager.js` (videos must allow
   embedding — check via
   `https://www.youtube.com/oembed?url=...&format=json`, 401 = embedding off).
+- Planet & moon textures: [Solar System Scope](https://www.solarsystemscope.com/textures/)
+  — free (CC BY 4.0), stored locally in `assets/textures/`.
 
 ## Editing the collection
 
@@ -210,7 +218,6 @@ src/
     Rift.js                 torn worlds with video inside
     CosmicWeb.js            the cosmic web hologram + video memory cells
     TimeFlow.js             river of moments + epoch clock-rings
-    Fractals.js             animated Julia-set holograms
     SkyFX.js                aurora curtains + meteors
   flight/FlightController.js  WASD/mouse/touch flight with inertia, autopilot
   gallery/
@@ -219,7 +226,7 @@ src/
     PaintingInspector.js    inspection camera, zoom, navigation
   typography/LivingText.js  particle typography (dissolve/liquid/warp/scatter)
   interface/HUD.js, Menu.js, Intro.js, LoadingScreen.js
-  audio/AudioManager.js     procedural drones + chimes (no audio files)
+  audio/AudioManager.js     the YouTube album radio (the only voice; no audio files)
 ```
 
 ## Performance notes

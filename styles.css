@@ -180,6 +180,16 @@ kbd {
   transform: translateX(-50%);
   display: flex; align-items: center; gap: 7px; pointer-events: auto; z-index: 5;
 }
+
+/* desktop: the mouse here is a head-tracker (it moves the head), so the
+   on-screen buttons would only be in the way — everything answers to keys
+   (WASD · E · P · H · M · F). The dock buttons live ONLY on phones/tablets. */
+body.is-desktop #mini-dock { display: none; }
+
+/* autopilot is one-way: while the world drifts, the buttons step back —
+   only the music (and fullscreen) stay on the dock */
+body.ap-on #dock-autopilot,
+body.ap-on #dock-controls { display: none; }
 .dock-btn {
   width: 40px; height: 40px; border-radius: 50%;
   display: flex; align-items: center; justify-content: center;

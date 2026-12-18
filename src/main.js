@@ -8,7 +8,6 @@ import { Environment } from './world/Environment.js';
 import { Sun } from './world/Sun.js';
 import { CosmicWeb } from './world/CosmicWeb.js';
 import { TimeFlow } from './world/TimeFlow.js';
-import { Fractals } from './world/Fractals.js';
 import { SkyFX } from './world/SkyFX.js';
 import { PaintingManager } from './gallery/PaintingManager.js';
 import { PaintingInspector } from './gallery/PaintingInspector.js';
@@ -110,16 +109,6 @@ const galaxyFX = new GalaxyFX(worldGroup, collection.zones);
 const zoneCenters = collection.zones.map(z => new THREE.Vector3().fromArray(z.center));
 const timeFlow = new TimeFlow(worldGroup, zoneCenters);
 
-// ---- FRACTAL holograms
-const fractalSpots = [
-  { position: [zoneCenters[2].x - 130, zoneCenters[2].y + 60, zoneCenters[2].z - 90], size: 62 },
-  { position: [zoneCenters[1].x + 120, zoneCenters[1].y + 90, zoneCenters[1].z - 60], size: 48 },
-  { position: [zoneCenters[3].x + 90, zoneCenters[3].y + 40, zoneCenters[3].z + 120], size: 72 },
-  { position: [zoneCenters[4].x - 100, zoneCenters[4].y + 80, zoneCenters[4].z - 110], size: 56 },
-  { position: [zoneCenters[5].x + 140, zoneCenters[5].y - 30, zoneCenters[5].z + 90], size: 66 },
-];
-const fractals = new Fractals(worldGroup, fractalSpots);
-
 // ---- auroras + meteors
 const skyFX = new SkyFX(worldGroup, collection.zones);
 
@@ -162,13 +151,18 @@ weather.onChange = (w) => {
 };
 weather.init(CONFIG.sun.weatherRefreshMs).catch(() => {});
 
-sun.onFlare = () => audio.flareRumble();
-
 // ---------------------------------------------------------------- modes
 let started = false;
 
+// touch vs desktop: the on-screen buttons live ONLY on phones/tablets.
+// On a computer the mouse is a head-tracker here — every action answers
+// to a key instead (see the key handler below and the menu number keys).
+const IS_TOUCH = matchMedia('(pointer: coarse)').matches;
+document.body.classList.add(IS_TOUCH ? 'is-touch' : 'is-desktop');
+
 function enterFlight(autopilot = false) {
   flight.setMode(autopilot ? 'tour' : 'flight');
+  if (autopilot) document.body.classList.add('ap-on'); // autopilot is one-way
   hud.show();
   menu.hide();
   // the music wakes the moment the traveler appears in the world
@@ -187,13 +181,14 @@ menu.onEnter = () => {
 };
 
 // menu item 01 — AUTOPILOT: sit back, the world drifts past the galaxies,
-// the album plays. Any key / touch / joystick move returns manual control.
+// the album plays. Autopilot is one-way: no key, touch or joystick ever
+// takes the controls back — only autopilot and music exist in this mode.
 menu.onAutopilot = () => {
   started = true;
   enterFlight(true);
   flight.startTour(buildTourCurve());
   setApLabel(true);
-  hud.toast('AUTOPILOT — DRIFTING THROUGH THE UNIVERSE. ANY MOVE RETURNS CONTROL.', 5200);
+  hud.toast('AUTOPILOT — DRIFTING THROUGH THE UNIVERSE. THE ALBUM PLAYS.', 5200);
 };
 
 menu.onFlyTo = (id) => {
@@ -212,7 +207,6 @@ menu.onFlyTo = (id) => {
   flight.autopilotTo(pose, dur, () => {
     inspector.open(item, true);
     flight.setMode('inspect');
-    audio.chime('open');
     quest.onInspect(item);
   });
 };
@@ -233,19 +227,17 @@ function fitPose(item) {
   return { pos, quat: new THREE.Quaternion().setFromRotationMatrix(m) };
 }
 
-// E key: inspect / leave
+// E key / INSPECT button: inspect / leave
 flight.onInteract = () => {
   if (flight.mode === 'flight') {
     const item = manager.current;
     if (item) {
       inspector.open(item);
       flight.setMode('inspect');
-      audio.chime('open');
       quest.onInspect(item);
     }
   } else if (flight.mode === 'inspect') {
     inspector.close();
-    audio.chime('close');
   }
 };
 
@@ -257,9 +249,10 @@ flight.onEscape = () => {
   } else if (flight.mode === 'autopilot') {
     flight.cancelAutopilot();
     flight.setMode('flight');
-  } else if (flight.mode === 'tour') {
-    flight.stopTour();
-  } else if (flight.mode === 'flight') {
+  }
+  // during the ambient autopilot ('tour') Escape does nothing:
+  // the user cannot switch modes there — only autopilot and music exist
+  else if (flight.mode === 'flight') {
     flight.setMode('menu');
     menu.show();
     hud.hide();
@@ -322,6 +315,24 @@ if (controlsPanel) {
   controlsPanel.querySelector('[data-close]').addEventListener('click', () => toggleControls(false));
 }
 
+// ---- desktop keyboard adapter -------------------------------------------
+// The mouse on a computer is a head-tracker here (moving it = turning the
+// head), so every button also answers to a key: P starts the autopilot,
+// H opens this help, the menu answers to 1-5, music M, fullscreen F.
+const AP_TOAST = 'AUTOPILOT — DRIFTING THROUGH THE UNIVERSE. THE ALBUM PLAYS.';
+function startAutopilot() {
+  if (flight.mode !== 'flight') return;
+  started = true;
+  flight.startTour(buildTourCurve());
+  setApLabel(true);
+  hud.toast(AP_TOAST, 5200);
+}
+window.addEventListener('keydown', (e) => {
+  if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.code === 'KeyP') startAutopilot();
+  else if (e.code === 'KeyH') toggleControls();
+});
+
 // ---- ambient autopilot: slow drift along the grand route, album plays ----
 // The route visits every world and glides up close to one painting of each —
 // the traveler floats through the galaxies, approaching the canvases.
@@ -344,15 +355,10 @@ const apBtn = document.getElementById('dock-autopilot');
 function setApLabel(on) {
   if (apBtn) apBtn.classList.toggle('on', on);
 }
-flight.onTourEnd = () => { setApLabel(false); hud.toast('MANUAL CONTROL', 1600); };
+// the autopilot button (phones only) STARTS the drift — it can never stop
+// it: autopilot is one-way, only autopilot and music live in that mode.
 if (apBtn) apBtn.addEventListener('click', () => {
-  if (flight.mode === 'tour') {
-    flight.stopTour();
-  } else if (flight.mode === 'flight') {
-    flight.startTour(buildTourCurve());
-    setApLabel(true);
-    hud.toast('AUTOPILOT — DRIFTING THROUGH THE UNIVERSE. ANY MOVE RETURNS CONTROL.', 5200);
-  }
+  if (flight.mode === 'flight') startAutopilot();
 });
 
 // ---- fullscreen (phone & desktop) + keep the screen awake ----
@@ -426,8 +432,6 @@ document.addEventListener('wheel', (e) => {
 zones.onZoneChange = (zone) => {
   if (!started) return;
   hud.showZone(zone);
-  audio.setZone(zone.id);
-  audio.chime('ui');
 };
 
 // ---------------------------------------------------------------- quest finale
@@ -436,7 +440,6 @@ quest.onEmpower = () => {
   if (gateRift) gateRift.setEmpowered(true);
 };
 quest.onJump = (galaxyN) => {
-  audio.warpWhoosh();
   const warp = document.getElementById('warp');
   warp.classList.add('show');
   if (gateRift) gateRift.setEmpowered(false);
@@ -506,7 +509,6 @@ function animate() {
   sun.update(dt, elapsed, camera.position);
   cosmicWeb.update(elapsed, dt);
   timeFlow.update(elapsed, dt, palette);
-  fractals.update(elapsed, dt);
   skyFX.update(elapsed, dt, camera);
 
   manager.setTime(elapsed);

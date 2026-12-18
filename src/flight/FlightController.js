@@ -3,6 +3,8 @@ import { CONFIG } from '../config.js';
 
 // Free-flight: WASD + mouse look with inertia, space/shift vertical, wheel
 // speed, touch joystick + look drag. The visitor IS the camera.
+// The ambient autopilot ('tour') is ONE-WAY: no input ever interrupts it —
+// in that mode only the drift and the album exist.
 
 export class FlightController {
   constructor(camera, domElement) {
@@ -38,8 +40,6 @@ export class FlightController {
     window.addEventListener('keydown', (e) => {
       if (e.repeat) return;
       const k = e.code;
-      // any key cancels the ambient autopilot
-      if (this.mode === 'tour' && this._tour) { this.stopTour(); return; }
       this.keys.add(k);
       if (k === 'KeyE' && this.onInteract) this.onInteract();
       if (k === 'Escape' && this.onEscape) this.onEscape();
@@ -94,7 +94,6 @@ export class FlightController {
       const stick = document.getElementById('joy-stick');
       joy.addEventListener('touchstart', (e) => {
         e.preventDefault();
-        if (this.mode === 'tour' && this._tour) { this.stopTour(); return; }
         const t = e.changedTouches[0];
         this._touch.joystick = { id: t.identifier, cx: t.clientX, cy: t.clientY };
       }, { passive: false });
@@ -121,7 +120,6 @@ export class FlightController {
 
       // look drag on the rest of the screen
       this.dom.addEventListener('touchstart', (e) => {
-        if (this.mode === 'tour' && this._tour) { this.stopTour(); return; }
         const t = e.changedTouches[0];
         this._touch.look = { id: t.identifier, x: t.clientX, y: t.clientY };
       }, { passive: true });
@@ -276,8 +274,8 @@ export class FlightController {
 
   /* ---------------- ambient autopilot (the tour) ----------------
      The traveler sits back and drifts slowly along the grand route
-     through all worlds; the album keeps playing. Any input returns
-     manual control. */
+     through all worlds; the album keeps playing. This mode is one-way:
+     nothing here returns manual control — only autopilot and music exist. */
   startTour(curve, speed = 9) {
     this._tour = {
       curve,

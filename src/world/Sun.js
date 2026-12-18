@@ -5,6 +5,9 @@ import { CONFIG } from '../config.js';
 // toward it never shortens the distance. Rebuilds the "SONYACHNA SYSTEMA"
 // reference (august.2026): pulsing core, random flares, solar wind streams,
 // radiating energy particles — now modulated by real NOAA space weather.
+// The moon opposite wears a real lunar texture (Solar System Scope, CC BY 4.0).
+
+const moonTexLoader = new THREE.TextureLoader();
 
 function glowTexture(inner = 'rgba(255,255,255,1)', mid = 'rgba(255,190,90,0.55)') {
   const c = document.createElement('canvas');
@@ -281,15 +284,30 @@ export class Sun {
     tex.colorSpace = THREE.SRGBColorSpace;
 
     const r = 118;
+    const mat = new THREE.MeshStandardMaterial({
+      map: tex,
+      // the moon shines on its own — a full moon hanging opposite the sun
+      emissive: 0xd6e0ef, emissiveMap: tex, emissiveIntensity: 0.95,
+      roughness: 1, metalness: 0,
+      fog: false, // it lives in the sky, far beyond the world fog
+    });
+    // real lunar surface replaces the procedural one once loaded (offline-safe)
+    moonTexLoader.load(
+      'assets/textures/2k_moon.jpg',
+      (realTex) => {
+        realTex.colorSpace = THREE.SRGBColorSpace;
+        realTex.anisotropy = 8;
+        mat.map = realTex;
+        mat.emissiveMap = realTex;
+        mat.needsUpdate = true;
+      },
+      undefined,
+      () => { /* offline — the procedural regolith keeps shining */ }
+    );
+
     const mesh = new THREE.Mesh(
       new THREE.SphereGeometry(r, 56, 40),
-      new THREE.MeshStandardMaterial({
-        map: tex,
-        // the moon shines on its own — a full moon hanging opposite the sun
-        emissive: 0xd6e0ef, emissiveMap: tex, emissiveIntensity: 0.95,
-        roughness: 1, metalness: 0,
-        fog: false, // it lives in the sky, far beyond the world fog
-      })
+      mat
     );
     mesh.rotation.z = 0.09;
     group.add(mesh);
