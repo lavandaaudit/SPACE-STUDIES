@@ -163,6 +163,17 @@ let started = false;
 const IS_TOUCH = matchMedia('(pointer: coarse)').matches;
 document.body.classList.add(IS_TOUCH ? 'is-touch' : 'is-desktop');
 
+// a muted album must not look like a broken one: the traveler who entered
+// with music off sees one hint — the switch (not the network) is why it's quiet.
+// It waits past the quest greeting (fires at 1.6s, lives 6.5s) so the two
+// toasts never step on each other — the later toast wins the line.
+let mutedHintShown = false;
+function hintMutedAlbum() {
+  if (audio.musicOn || mutedHintShown) return;
+  mutedHintShown = true;
+  setTimeout(() => hud.toast('THE ALBUM IS MUTED — PRESS M (OR MENU · 05 MUSIC) TO TURN IT ON', 7000), 8500);
+}
+
 function enterFlight(autopilot = false) {
   flight.setMode(autopilot ? 'tour' : 'flight');
   if (autopilot) document.body.classList.add('ap-on'); // autopilot is one-way
@@ -170,6 +181,7 @@ function enterFlight(autopilot = false) {
   menu.hide();
   // the music wakes the moment the traveler appears in the world
   audio.startWorld();
+  hintMutedAlbum();
   quest.begin();
   // the display stays awake while the traveler is inside the universe
   requestWakeLock();
@@ -201,6 +213,7 @@ menu.onFlyTo = (id) => {
   hud.show();
   menu.hide();
   audio.startWorld();
+  hintMutedAlbum();
   quest.begin();
   const pose = fitPose(item);
   const dist = camera.position.distanceTo(item.obj.position);

@@ -154,7 +154,10 @@ the galaxy counter (I, II, III…) remembers your jumps.
   own first — it skips restricted tracks, restarts the playlist after a
   transient failure (up to three attempts), and comes back to life by
   itself once YouTube answers again.
-- **If the gallery is silent** — check these, in order:
+- **If the gallery is silent** — open **`music-check.html`** (in the repo
+  root; after deploy it lives at `https://<user>.github.io/<repo>/music-check.html`)
+  — it runs the whole diagnosis in your browser and names the exact cause.
+  Or check these manually, in order:
   1. **Embedding.** The radio is an *embedded* player, so every video of
      the channel must allow embedding. In **YouTube Studio → Content**,
      select the videos → **Edit → Allow embedding** → check → **Apply**
@@ -223,6 +226,7 @@ Everything is data-driven from `data/collection.json`:
 
 ```
 index.html                  entry point + UI markup
+music-check.html            standalone music diagnostics page (why is it silent?)
 styles.css                  interface styling
 data/collection.json        zones, artworks, rifts, messages, spawn
 vendor/three.module.js      Three.js r160 (vendored, no CDN needed)

@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Перевірка музики · IBONARIUM</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh;
+    background: radial-gradient(1200px 700px at 70% -10%, #2a1608 0%, #0b0704 55%, #050302 100%);
+    color: #e8dcc8;
+    font: 16px/1.55 Georgia, 'Times New Roman', serif;
+    display: flex; justify-content: center; padding: 40px 18px 60px;
+  }
+  main { max-width: 720px; width: 100%; }
+  h1 {
+    font: 600 34px/1.2 'Cormorant Garamond', Georgia, serif;
+    letter-spacing: .06em; text-transform: uppercase; margin: 0 0 6px;
+  }
+  .eyebrow { font-size: 12px; letter-spacing: .35em; text-transform: uppercase; color: #b98a4a; margin-bottom: 26px; }
+  p.lead { color: #cfc2ab; margin: 0 0 26px; }
+  ol#steps { list-style: none; margin: 0; padding: 0; }
+  ol#steps li {
+    border: 1px solid rgba(232,220,200,.14); border-radius: 10px;
+    padding: 14px 16px; margin-bottom: 12px; background: rgba(255,255,255,.02);
+  }
+  ol#steps li .t { font-weight: bold; letter-spacing: .02em; }
+  ol#steps li .d { color: #bdb096; font-size: 14.5px; margin-top: 4px; }
+  .badge {
+    display: inline-block; font: bold 11px/1 sans-serif; letter-spacing: .12em;
+    padding: 4px 9px; border-radius: 99px; margin-right: 8px; vertical-align: 1px;
+  }
+  .pending .badge { background: #443c2e; color: #d8c9a8; }
+  .ok      .badge { background: #1d4432; color: #9be8c0; }
+  .warn    .badge { background: #55401c; color: #f2c98a; }
+  .fail    .badge { background: #5a1f1f; color: #f2a2a2; }
+  .verdict {
+    border-left: 3px solid #b98a4a; padding: 12px 16px; margin: 26px 0 0;
+    background: rgba(185,138,74,.08); border-radius: 0 10px 10px 0;
+  }
+  .verdict a { color: #f0b96a; }
+  .actions { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  button, a.btn {
+    font: bold 12px/1 sans-serif; letter-spacing: .14em; text-transform: uppercase;
+    color: #0b0704; background: #d8a85a; border: 0; border-radius: 99px;
+    padding: 12px 18px; cursor: pointer; text-decoration: none; display: inline-block;
+  }
+  button.ghost { background: transparent; color: #d8c9a8; border: 1px solid rgba(232,220,200,.25); }
+  code {
+    font: 13px/1.4 ui-monospace, Menlo, Consolas, monospace;
+    background: rgba(255,255,255,.06); padding: 2px 6px; border-radius: 5px;
+  }
+  footer { margin-top: 34px; color: #8f8471; font-size: 13.5px; }
+  .hidden-player { position: fixed; left: -9999px; width: 320px; height: 180px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">IBONARIUM · LAVANDA SPACE MUSIC</div>
+  <h1>Перевірка музики</h1>
+  <p class="lead">Ця сторінка у вашому браузері перевіряє всі причини, через які альбом
+  <b>AMBIENTWORK.2025</b> може мовчати в галереї, і говорить, що саме зробити.
+  Вона нічого не змінює — тільки чесно показує діагностику.</p>
+
+  <ol id="steps"></ol>
+  <div id="verdict"></div>
+
+  <div class="actions">
+    <button id="btn-run">Запустити перевірку</button>
+    <button id="btn-reset" class="ghost">Скинути перемикач музики</button>
+    <a class="btn" href="./">← у галерею</a>
+  </div>
+
+  <footer>
+    Довідка кодів YouTube: <code>101 / 150</code> — вбудовування вимкнено власником відео ·
+    <code>100</code> — відео видалено або приватне · <code>2 / 5</code> — збій плеєра.
+    Тест-відео-контроль: Big Buck Bunny (Blender Foundation, CC) — воно точно дозволяє вбудовування.
+  </footer>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  var stepsEl = document.getElementById('steps');
+  var verdictEl = document.getElementById('verdict');
+  var results = {};
+
+  function step(id, title, status, text) {
+    results[id] = { title: title, status: status, text: text || '' };
+    render();
+  }
+  function render() {
+    var order = Object.keys(results);
+    stepsEl.innerHTML = order.map(function (id) {
+      var r = results[id];
+      var badge = { pending: '…', ok: 'OK', warn: 'УВАГА', fail: 'ПРОБЛЕМА' }[r.status] || '';
+      return '<li class="' + r.status + '"><span class="badge">' + badge + '</span>' +
+        '<span class="t">' + r.title + '</span>' +
+        (r.text ? '<div class="d">' + r.text + '</div>' : '') + '</li>';
+    }).join('');
+  }
+
+  /* ---- крок 1: перемикач музики (localStorage) ---- */
+  function checkSwitch() {
+    var on = localStorage.getItem('ibonarium-music-on') !== '0';
+    var vol = parseFloat(localStorage.getItem('ibonarium-music-vol') || '0.7');
+    var lvl = localStorage.getItem('ibonarium-vol-level');
+    step('switch', 'Перемикач музики галереї', on ? 'ok' : 'warn',
+      on ? 'увімкнений (MUSIC ON) — не причина тиші'
+         : 'ВИМКНЕНИЙ (MUSIC OFF)! Галерея при вході не створює радіо взагалі. ' +
+           'Увійдіть у галерею і натисніть клавішу <b>M</b> (або меню · 05 MUSIC), ' +
+           'чи натисніть нижче «Скинути перемикач музики» і перезавантажте сторінку. ' +
+           'Гучність: ' + Math.round(vol * 100) + '% · рівень дока: ' + (lvl ?? '—'));
+    return on;
+  }
+
+  /* ---- крок 2: чи вантажиться API YouTube ---- */
+  function checkApi() {
+    return new Promise(function (resolve) {
+      if (window.YT && window.YT.Player) { resolve(true); return; }
+      var s = document.createElement('script');
+      s.src = 'https://www.youtube.com/iframe_api';
+      s.onerror = function () { resolve(false); };
+      document.head.appendChild(s);
+      var done = false;
+      window.onYouTubeIframeAPIReady = function () { done = true; resolve(true); };
+      setTimeout(function () { if (!done) resolve(false); }, 12000);
+    });
+  }
+
+  /* ---- універсальний тест одного плеєра ---- */
+  function testPlayer(cfg) {
+    return new Promise(function (resolve) {
+      var host = document.createElement('div');
+      host.className = 'hidden-player';
+      document.body.appendChild(host);
+      var settled = false;
+      var finish = function (outcome, code) {
+        if (settled) return;
+        settled = true;
+        try { player.destroy(); } catch (e) {}
+        document.body.removeChild(host);
+        resolve({ outcome: outcome, code: code });
+      };
+      var player = new YT.Player(host, {
+        videoId: cfg.videoId,
+        playerVars: { autoplay: 0, controls: 0, playsinline: 1, rel: 0 },
+        events: {
+          onReady: function (e) { try { e.target.playVideo(); } catch (err) { finish('error'); } },
+          onStateChange: function (e) {
+            if (e.data === YT.PlayerState.PLAYING) finish('playing');
+          },
+          onError: function (e) { finish('error', e && e.data); }
+        }
+      });
+      if (cfg.list) { // плейлист підмішується після готовності
+        setTimeout(function () {
+          try { player.loadPlaylist({ list: cfg.list, listType: 'playlist', index: 0 }); } catch (e) {}
+        }, 1500);
+      }
+      setTimeout(function () { finish('timeout'); }, 22000);
+    });
+  }
+
+  function describeError(code) {
+    if (code === 101 || code === 150) return 'вбудовування вимкнено власником (код ' + code + ')';
+    if (code === 100) return 'відео видалено або приватне (код 100)';
+    if (code === 2 || code === 5) return 'збій плеєра (код ' + code + ')';
+    return 'код ' + (code ?? '?');
+  }
+
+  function verdict(html) {
+    verdictEl.innerHTML = '<div class="verdict"><b>ПІДСУМОК:</b> ' + html + '</div>';
+  }
+
+  async function run() {
+    document.getElementById('btn-run').disabled = true;
+    verdictEl.innerHTML = '';
+    results = {}; render();
+
+    var on = checkSwitch();
+
+    step('api', 'Зв’язок із YouTube (iframe_api)', 'pending');
+    var api = await checkApi();
+    if (!api) {
+      step('api', 'Зв’язок із YouTube (iframe_api)', 'fail',
+        'скрипт youtube.com/iframe_api не завантажився. YouTube недоступний з вашої ' +
+        'мережі — VPN, фільтр (школа/робота) або розширення-блокувальник. ' +
+        'Спробуйте приватне вікно без розширень або іншу мережу.');
+      verdict('YouTube недосяжний з вашої мережі — до налаштувань каналу це не має стосунку. ' +
+        'Перевірте VPN/розширення, потім відкрийте галерею заново.');
+      document.getElementById('btn-run').disabled = false;
+      return;
+    }
+    step('api', 'Зв’язок із YouTube (iframe_api)', 'ok', 'API завантажився');
+
+    /* ---- крок 3: контрольне відео (точно дозволяє вбудовування) ---- */
+    step('ctrl', 'Контрольне відео YouTube (Big Buck Bunny)', 'pending');
+    var ctrl = await testPlayer({ videoId: 'aqz-KE-bpKQ' });
+    if (ctrl.outcome === 'playing') {
+      step('ctrl', 'Контрольне відео YouTube (Big Buck Bunny)', 'ok',
+        'грає у вашому браузері — YouTube і вбудовані плеєри тут працюють');
+    } else if (ctrl.outcome === 'error') {
+      step('ctrl', 'Контрольне відео YouTube (Big Buck Bunny)', 'fail',
+        'помилка: ' + describeError(ctrl.code) + '. Контрольне відео точно дозволяє ' +
+        'вбудовування, отже вбудовані плеєри обмежені для вашої мережі (датацентр-IP, ' +
+        'VPN, проксі) або щось блокує плеєр. Спробуйте іншу мережу / приватне вікно.');
+    } else {
+      step('ctrl', 'Контрольне відео YouTube (Big Buck Bunny)', 'warn',
+        'не відповів за 22 с — мережа повільна або щось перехоплює запити');
+    }
+
+    /* ---- крок 4: перше відео каналу ---- */
+    step('ch1', 'Відео каналу «fragment III.XIII»', 'pending');
+    var ch1 = await testPlayer({ videoId: '_O_j5pPFIRM' });
+    if (ch1.outcome === 'playing') {
+      step('ch1', 'Відео каналу «fragment III.XIII»', 'ok',
+        'грає у вашому браузері — вбудовування на каналі дозволене');
+    } else if (ch1.outcome === 'error') {
+      step('ch1', 'Відео каналу «fragment III.XIII»', 'fail',
+        'помилка: ' + describeError(ch1.code));
+    } else {
+      step('ch1', 'Відео каналу «fragment III.XIII»', 'warn', 'не відповів за 22 с');
+    }
+
+    /* ---- крок 5: увесь плейлист каналу ---- */
+    step('chpl', 'Плейлист каналу (радіо галереї)', 'pending');
+    var chpl = await testPlayer({ videoId: '_O_j5pPFIRM', list: 'UUcPrsM4AbMC5uofVu7byX-Q' });
+    if (chpl.outcome === 'playing') {
+      step('chpl', 'Плейлист каналу (радіо галереї)', 'ok',
+        'грає у вашому браузері');
+    } else if (chpl.outcome === 'error') {
+      step('chpl', 'Плейлист каналу (радіо галереї)', 'fail',
+        'помилка: ' + describeError(chpl.code));
+    } else {
+      step('chpl', 'Плейлист каналу (радіо галереї)', 'warn', 'не відповів за 22 с');
+    }
+
+    /* ---- підсумок ---- */
+    var chOk = ch1.outcome === 'playing' || chpl.outcome === 'playing';
+    var ctrlOk = ctrl.outcome === 'playing';
+    if (chOk) {
+      verdict('Відео каналу <b>грають у вашому браузері</b> — вбудовування дозволене, YouTube доступний. ' +
+        'Якщо в галереї все одно тихо: перевірте перемикач (крок 1 вище), увійдіть через ' +
+        '<b>01 AUTOPILOT</b> або <b>02 RESUME FLIGHT</b> і перезавантажте сторінку галереї (F5). ' +
+        'Музика стартує від кліку входу — так вимагає браузер.');
+    } else if (!ctrlOk) {
+      // контрольне не грає → справа в браузері/мережі, а не в каналі
+      verdict('Не грає навіть <b>контрольне</b> відео (' + describeError(ctrl.code) + '), ' +
+        'а воно точно дозволяє вбудовування: <b>вбудовані плеєри обмежені для вашої мережі ' +
+        'або браузера</b> — VPN, проксі, корпоративний/шкільний фільтр, розширення-блокувальник. ' +
+        'Канал тут ні до чого: спробуйте приватне вікно без розширень або іншу мережу.');
+    } else if ((ch1.outcome === 'error' && (ch1.code === 101 || ch1.code === 150)) ||
+               (chpl.outcome === 'error' && (chpl.code === 101 || chpl.code === 150))) {
+      verdict('Контрольне відео грає, а відео каналу — ні: <b>вбудовування вимкнено на каналі</b>. ' +
+        'Це єдина причина, яку код не може обійти. Увімкніть у <a href="https://studio.youtube.com" target="_blank" rel="noopener">YouTube Studio</a>: ' +
+        '<b>Вміст → виділити всі відео → Редагувати → Дозволити вбудовування → Застосувати</b> ' +
+        '(і для майбутніх завантажень теж). Потім перезавантажте галерею (F5).');
+    } else {
+      verdict('YouTube працює, але відео каналу не грають (' +
+        describeError((ch1.outcome === 'error' ? ch1.code : chpl.code)) + '). ' +
+        'Якщо це не 101/150 — перевірте доступність відео на каналі (не приватні, не видалені).');
+    }
+    document.getElementById('btn-run').disabled = false;
+  }
+
+  document.getElementById('btn-run').addEventListener('click', run);
+  document.getElementById('btn-reset').addEventListener('click', function () {
+    localStorage.removeItem('ibonarium-music-on');
+    localStorage.removeItem('ibonarium-vol-level');
+    localStorage.removeItem('ibonarium-music-vol');
+    checkSwitch();
+    alert('Перемикач музики скинуто до стану «увімкнена». Перезавантажте сторінку галереї.');
+  });
+
+  checkSwitch();
+})();
+</script>
+</body>
+</html>
