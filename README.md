@@ -148,14 +148,39 @@ the galaxy counter (I, II, III…) remembers your jumps.
   YouTube radio through the channel's uploads playlist, so every new video
   published on the channel joins the gallery automatically. If YouTube is
   unavailable or blocked, the gallery simply stays silent — there is no
-  substitute voice and never will be.
+  substitute voice and never will be. But the silence now names itself:
+  when the radio cannot play, a one-line HUD notice says why (embedding
+  disabled / YouTube unreachable), and the player tries to recover on its
+  own first — it skips restricted tracks, restarts the playlist after a
+  transient failure (up to three attempts), and comes back to life by
+  itself once YouTube answers again.
+- **If the gallery is silent** — check these, in order:
+  1. **Embedding.** The radio is an *embedded* player, so every video of
+     the channel must allow embedding. In **YouTube Studio → Content**,
+     select the videos → **Edit → Allow embedding** → check → **Apply**
+     (and keep it ticked in the per-video settings for future uploads).
+     If it is off, YouTube refuses with error 150/101 and no code can
+     work around it. Quick check: on the watch page press **Share →
+     Embed** — if it says "Playback on other websites has been disabled
+     by the video owner", this is the cause.
+  2. **The music switch.** Menu item **05** shows the current state
+     (**MUSIC ON / MUSIC OFF**), key **M** toggles it; on phones the
+     dock speaker cycles **louder → quieter → mute**. Both are remembered
+     between visits.
+  3. **YouTube reachability** — a network, VPN, school/work filter or an
+     ad-blocker extension can keep `youtube.com/iframe_api` from loading.
+     A private window with extensions off is a quick test.
+  4. **The gesture.** The album starts from the menu click (**01
+     AUTOPILOT** or **02 RESUME FLIGHT**) — an open-but-untouched page
+     stays silent by browser rules.
 - Volume: the menu item **05 MUSIC ON/OFF** (or key **M**) switches the
   album, and the small speaker button on the dock (phones) cycles
   **louder → quieter → mute**. The level is remembered in localStorage.
 - To point the radio at a different channel or video, edit `YT_CHANNEL_ID` /
-  `YT_VIDEO_ID` at the top of `src/audio/AudioManager.js` (videos must allow
-  embedding — check via
-  `https://www.youtube.com/oembed?url=...&format=json`, 401 = embedding off).
+  `YT_VIDEO_ID` at the top of `src/audio/AudioManager.js`. The channel's
+  videos must allow embedding — the oEmbed endpoint is *not* a reliable
+  check for that (it answers 200 even when embedding is off); use the
+  **Share → Embed** test above instead.
 - Planet & moon textures: [Solar System Scope](https://www.solarsystemscope.com/textures/)
   — free (CC BY 4.0), stored locally in `assets/textures/`.
 

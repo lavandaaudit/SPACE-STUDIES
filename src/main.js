@@ -137,6 +137,9 @@ loading.set(0.68, 'LISTENING TO THE SUN');
 // ---------------------------------------------------------------- interfaces
 const hud = new HUD();
 const audio = new AudioManager();
+// the radio explains its own silence: embedding disabled, YouTube
+// unreachable — one calm line instead of quiet that looks like a bug
+audio.onNotice = (msg) => hud.toast(msg, 7000);
 const menu = new Menu(collection, audio);
 const intro = new Intro();
 
@@ -282,10 +285,13 @@ flight.onToggleSound = () => {
 const VOL_LEVELS = [1, 0.6, 0.3, 0];
 let volIdx = parseInt(localStorage.getItem('ibonarium-vol-level') ?? '0', 10);
 if (!(volIdx >= 0 && volIdx < VOL_LEVELS.length)) volIdx = 0;
-function applyVolumeLevel() {
+function applyVolumeLevel(fromUser = false) {
   const v = VOL_LEVELS[volIdx];
   audio.setMusicVolume(0.7 * v);
-  if (v > 0 && !audio.musicOn) menu.setMusicLabel(audio.toggleMusic());
+  // the album switch (menu 05 / key M) is the master: a stored non-zero
+  // dock level must not switch the music back on at boot — but an explicit
+  // speaker tap on the dock asks for sound, so it may
+  if (v > 0 && !audio.musicOn && fromUser) menu.setMusicLabel(audio.toggleMusic());
   localStorage.setItem('ibonarium-vol-level', String(volIdx));
   const icon = document.getElementById('vol-icon');
   if (icon) icon.innerHTML = v === 0 ? '&#128263;' : '&#128266;';
@@ -296,7 +302,7 @@ const musicBtn = document.getElementById('dock-music');
 if (musicBtn) {
   musicBtn.addEventListener('click', () => {
     volIdx = (volIdx + 1) % VOL_LEVELS.length;
-    applyVolumeLevel();
+    applyVolumeLevel(true);
     hud.toast(VOL_LEVELS[volIdx] === 0 ? 'ALBUM SILENT' : `ALBUM VOLUME — ${Math.round(VOL_LEVELS[volIdx] * 100)}%`, 1500);
   });
   applyVolumeLevel();
