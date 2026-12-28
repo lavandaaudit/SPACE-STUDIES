@@ -1,0 +1,387 @@
+diff --git a/CHANGELOG-UK.md b/CHANGELOG-UK.md
+index 577f943..f3e1e0e 100644
+--- a/CHANGELOG-UK.md
++++ b/CHANGELOG-UK.md
+@@ -1,6 +1,32 @@
+ # ОНОВЛЕННЯ IBONARIUM ART GALLERY — як перенести в репозиторій
+ 
+-## Оновлення «Мобільний режим + автопілот» (найсвіжіше)
++## Оновлення «Радіо, що пояснює тишу» (найсвіжіше)
++
++### Як застосувати
++
++1. Скопіюйте файли оновлення в корінь репозиторію **SPACE-STUDIES**, зберігаючи шляхи:
++   - `src/audio/AudioManager.js` → `src/audio/`
++   - `src/main.js` → `src/`
++   - `README.md`, `CHANGELOG-UK.md`, `UPDATE-NOTES.txt` → у корінь (оновлені описи)
++2. `index.html`, `styles.css`, асети (`assets/`), дані (`data/`) і `vendor/` **не змінювались** — копіювати їх не треба.
++3. Після копіювання: перевірте локально (`python -m http.server 8000`) → commit + push. GitHub Pages підхопить автоматично.
++
++### Що зроблено
++
++1. **Головне — причина тиші, яку код виправити не може.** Схований YouTube-радіо — це *вбудований* плеєр, тож кожне відео каналу має дозволяти вбудовування. Якщо в **YouTube Studio** вимкнено «Дозволити вбудовування», YouTube віддає помилку 150/101, і жоден код це не обійде. Треба увімкнути галочку: **Studio → Вміст → виділити всі відео → Редагувати → Дозволити вбудовування → Застосувати** (і тримати її увімкненою для майбутніх завантажень). Швидка перевірка без Studio: сторінка відео → **Поділитися → Вбудувати** — якщо написано «відтворення на інших сайтах вимкнено власником», це воно. У README тепер є розділ «If the gallery is silent» з цим чек-листом.
++2. **Радіо більше не вмирає від однієї помилки.** Раніше будь-який збій (навіть разовий) назавжди глушив музику до перезавантаження сторінки. Тепер: помилки **101/150/100** (трек заборонено або видалено) — радіо пропускає трек і пробує наступний; помилки **2/5** (збій плеєра) — перезапуск плейлиста з початку; максимум **3 спроби**, між ними пауза. Якщо звук або буферизація з'явилися — усі тривоги скидаються, радіо знову вважається живим.
++3. **Тиша пояснює себе.** Коли радіо таки не може грати, HUD показує одну стрічку-тост із причиною: «вбудовування вимкнено для каналу (увімкніть Allow embedding у YouTube Studio)» або «YouTube зараз недоступний». Те саме повторюється, якщо мандривець вмикає музику клавішею **M** або заходить у світ уже після збою. Причини пишуться й у консоль браузера (`[audio] …`).
++4. **Дрібний фікс origin:** плеєр передає `origin` лише коли сторінка відкрита по http/https (GitHub Pages); при відкритті з диска (file://) «null»-origin більше не ламає вбудовування.
++5. **README виправлено:** прибрано невірну пораду перевіряти вбудовування через oEmbed (він відповідає 200 навіть коли вбудовування вимкнено; 401 означає приватне або видалене відео). Вірна перевірка — «Поділитися → Вбудувати» або галочка в Studio.
++6. **Вимкнена музика більше не вмикається сама при завантаженні.** Раніше якщо мандривець вимкнув альбом через меню 05 / клавішу M, але рівень гучності в доку був ненульовий, ініціалізація дока при кожному відкритті сторінки мичком перемикала музику назад увімкнену. Тепер вимикач альбому — головний: збережений стан «MUSIC OFF» переживає перезавантаження. Явний тап по динамику в доку (мобільні) досі просить звуку і вмикає альбом — це жест, а не ініціалізація.
++
++### Помітка про діагностику
++
++Стан радіо видно в консолі браузера (F12): `[audio] YouTube radio error 150` — вбудовування вимкнено; `[audio] youtube iframe_api unreachable` — YouTube не відповідає. Об'єктний стан: `IBONARIUM.audio.blocked` (`'embed'` / `'network'` / `null`) і `IBONARIUM.audio.musicOn`.
++
++---
++
++## Оновлення «Мобільний режим + автопілот»
+ 
+ ### Як застосувати
+ 
+diff --git a/README.md b/README.md
+index ef94859..66f3bce 100644
+--- a/README.md
++++ b/README.md
+@@ -148,14 +148,39 @@ the galaxy counter (I, II, III…) remembers your jumps.
+   YouTube radio through the channel's uploads playlist, so every new video
+   published on the channel joins the gallery automatically. If YouTube is
+   unavailable or blocked, the gallery simply stays silent — there is no
+-  substitute voice and never will be.
++  substitute voice and never will be. But the silence now names itself:
++  when the radio cannot play, a one-line HUD notice says why (embedding
++  disabled / YouTube unreachable), and the player tries to recover on its
++  own first — it skips restricted tracks, restarts the playlist after a
++  transient failure (up to three attempts), and comes back to life by
++  itself once YouTube answers again.
++- **If the gallery is silent** — check these, in order:
++  1. **Embedding.** The radio is an *embedded* player, so every video of
++     the channel must allow embedding. In **YouTube Studio → Content**,
++     select the videos → **Edit → Allow embedding** → check → **Apply**
++     (and keep it ticked in the per-video settings for future uploads).
++     If it is off, YouTube refuses with error 150/101 and no code can
++     work around it. Quick check: on the watch page press **Share →
++     Embed** — if it says "Playback on other websites has been disabled
++     by the video owner", this is the cause.
++  2. **The music switch.** Menu item **05** shows the current state
++     (**MUSIC ON / MUSIC OFF**), key **M** toggles it; on phones the
++     dock speaker cycles **louder → quieter → mute**. Both are remembered
++     between visits.
++  3. **YouTube reachability** — a network, VPN, school/work filter or an
++     ad-blocker extension can keep `youtube.com/iframe_api` from loading.
++     A private window with extensions off is a quick test.
++  4. **The gesture.** The album starts from the menu click (**01
++     AUTOPILOT** or **02 RESUME FLIGHT**) — an open-but-untouched page
++     stays silent by browser rules.
+ - Volume: the menu item **05 MUSIC ON/OFF** (or key **M**) switches the
+   album, and the small speaker button on the dock (phones) cycles
+   **louder → quieter → mute**. The level is remembered in localStorage.
+ - To point the radio at a different channel or video, edit `YT_CHANNEL_ID` /
+-  `YT_VIDEO_ID` at the top of `src/audio/AudioManager.js` (videos must allow
+-  embedding — check via
+-  `https://www.youtube.com/oembed?url=...&format=json`, 401 = embedding off).
++  `YT_VIDEO_ID` at the top of `src/audio/AudioManager.js`. The channel's
++  videos must allow embedding — the oEmbed endpoint is *not* a reliable
++  check for that (it answers 200 even when embedding is off); use the
++  **Share → Embed** test above instead.
+ - Planet & moon textures: [Solar System Scope](https://www.solarsystemscope.com/textures/)
+   — free (CC BY 4.0), stored locally in `assets/textures/`.
+ 
+diff --git a/UPDATE-NOTES.txt b/UPDATE-NOTES.txt
+index b69158b..174d247 100644
+--- a/UPDATE-NOTES.txt
++++ b/UPDATE-NOTES.txt
+@@ -1,3 +1,36 @@
++AMBIENTWORK.2025 — IN SPACE GALLERY (оновлення v5)
++LAVANDA, AUDIT PROJECT 2026
++=========================================================
++
++ЩО ЗМІНЕНО У v5 (радіо пояснює тишу і відновлюється саме)
++-----------------------------------------------------------
++0. ГОЛОВНЕ (поза кодом): якщо музика мовчить — увімкніть «ДОЗВОЛИТИ
++   ВБУДОВУВАННЯ» для всіх відео каналу в YouTube Studio (Вміст → виділити
++   відео → Редагувати → Дозволити вбудовування → Застосувати). Радіо —
++   вбудований плеєр: без цієї галочки YouTube дає помилку 150/101, і
++   жоден код це не обійде. Перевірка без Studio: сторінка відео →
++   Поділитися → Вбудувати.
++1. РАДІО БІЛЬШЕ НЕ ВМИРАЄ ВІД ОДНІЄЇ ПОМИЛКИ: трек заборонено/видалено —
++   радіо пропускає його і пробує наступний; збій плеєра — перезапуск
++   плейлиста з початку; максимум 3 спроби. Ожив звук — усі тривоги
++   скинуто самі.
++2. ТИША ПОЯСНЮЄ СЕБЕ: коли грати справді неможливо, на екрані з'являється
++   одна стрічка з причиною (вбудовування вимкнено / YouTube недоступний).
++   Діагностика у консолі: [audio] … ; стан: IBONARIUM.audio.blocked
++   ('embed' / 'network' / null).
++3. ФІКС ORIGIN: origin передається лише на http/https (GitHub Pages); при
++   відкритті з диска (file://) вбудовування більше не ламається.
++4. README: прибрано невірну пораду з oEmbed; додано розділ «If the gallery
++   is silent» — галочки Studio, перемикач музики, розширення, жест входу.
++5. «MUSIC OFF» БІЛЬШЕ НЕ СКИДАЄТЬСЯ: док з ненульовим рівнем гучності при
++   завантаженні сторінки більше не вмикає вимкнений альбом мичком (явний
++   тап по динамику на мобільному — вмикає, як і раніше).
++
++Змінені файли: src/audio/AudioManager.js, src/main.js, README.md,
++CHANGELOG-UK.md, UPDATE-NOTES.txt. Решта репозиторію не змінювалась.
++
++=========================================================
++
+ AMBIENTWORK.2025 — IN SPACE GALLERY (оновлення v4)
+ LAVANDA, AUDIT PROJECT 2026
+ =========================================================
+diff --git a/src/audio/AudioManager.js b/src/audio/AudioManager.js
+index c81d763..9c84c79 100644
+--- a/src/audio/AudioManager.js
++++ b/src/audio/AudioManager.js
+@@ -3,7 +3,10 @@
+ // (the channel's uploads playlist — every new video joins automatically).
+ // There is no other sound in this gallery: no engine hum, no generative
+ // synth, no chimes or effects. If YouTube is unreachable, the gallery
+-// simply stays silent — silence is a valid state here.
++// simply stays silent — silence is a valid state here. But the silence
++// now explains itself: when the radio cannot play, a one-line notice
++// names the reason (embedding disabled / YouTube unreachable), and the
++// player tries to recover on its own before accepting it.
+ // No audio files needed; playback starts from the ENTER click gesture.
+ 
+ // The channel's uploads playlist (UU + channelId) — every new video the
+@@ -12,6 +15,19 @@ const YT_CHANNEL_ID = 'UCcPrsM4AbMC5uofVu7byX-Q';         // youtube.com/@lavand
+ const YT_VIDEO_ID = '_O_j5pPFIRM';                        // fragment III.XIII — first video of the channel
+ const YT_UPLOADS_PLAYLIST = 'UU' + YT_CHANNEL_ID.slice(2);
+ 
++// How many errors the radio forgives (skipping tracks / restarting the
++// playlist) before it accepts the silence for this visit. A reload or a
++// later real gesture resets the story.
++const MAX_RECOVERIES = 3;
++// YouTube repeats onError several times for the same blocked video —
++// handle at most one error per this many milliseconds.
++const ERROR_THROTTLE_MS = 1500;
++
++// Error codes the YouTube IFrame API reports in onError:
++//   2 — invalid parameter, 5 — HTML5 player trouble (both usually transient),
++// 100 — video removed/private, 101/150 — embedding disabled by the owner.
++const YT_ERR = { INVALID: 2, HTML5: 5, NOT_FOUND: 100, EMBED_1: 101, EMBED_2: 150 };
++
+ export class AudioManager {
+   constructor() {
+     this.started = false;
+@@ -21,6 +37,17 @@ export class AudioManager {
+ 
+     this._retryBound = false;
+     this.yt = { player: null, ready: false, failed: false, requested: false };
++
++    // self-diagnostics: why the radio is silent right now
++    // ('embed' — embedding off, 'network' — YouTube unreachable, null — alive)
++    this.blocked = null;
++    this._recoveries = 0;
++    this._recoverTimer = null;
++    this._lastErrorAt = 0;
++    this._notifiedFor = null;   // the blocked-value the toast already told
++
++    // wire in main.js: audio.onNotice = (msg) => hud.toast(msg, 7000);
++    this.onNotice = null;
+   }
+ 
+   /* ================= YouTube radio (the album) ================= */
+@@ -32,27 +59,49 @@ export class AudioManager {
+ 
+     const tag = document.createElement('script');
+     tag.src = 'https://www.youtube.com/iframe_api';
+-    tag.onerror = () => { this.yt.failed = true; };
++    tag.onerror = () => {
++      // the API script itself did not load — YouTube is unreachable
++      this.yt.failed = true;
++      this.blocked = 'network';
++      console.info('[audio] youtube iframe_api unreachable — the radio stays silent');
++      this._notify('THE ALBUM LIVES ON YOUTUBE — YOUTUBE IS UNREACHABLE NOW. MUSIC STAYS SILENT HERE.');
++    };
+     const prev = window.onYouTubeIframeAPIReady;
+     window.onYouTubeIframeAPIReady = () => {
+       if (typeof prev === 'function') prev();
++      const playerVars = {
++        autoplay: 0, controls: 0, disablekb: 1, fs: 0,
++        modestbranding: 1, playsinline: 1, rel: 0,
++        loop: 1,
++        listType: 'playlist',
++        list: YT_UPLOADS_PLAYLIST,
++      };
++      // origin matters for the API handshake on https hosting (GitHub Pages);
++      // from file:// there is no origin — passing "null" would break the embed
++      if (/^https?:$/.test(window.location.protocol)) {
++        playerVars.origin = window.location.origin;
++      }
+       try {
+         this.yt.player = new YT.Player('yt-radio', {
+           videoId: YT_VIDEO_ID,
+-          playerVars: {
+-            autoplay: 0, controls: 0, disablekb: 1, fs: 0,
+-            modestbranding: 1, playsinline: 1, rel: 0,
+-            loop: 1,
+-            listType: 'playlist',
+-            list: YT_UPLOADS_PLAYLIST,
+-            origin: window.location.origin,
+-          },
++          playerVars,
+           events: {
+             onReady: () => {
+               this.yt.ready = true;
+               if (this.musicOn && this.started) this._ytStart();
+             },
+-            onError: () => { this.yt.failed = true; },
++            onStateChange: (e) => {
++              // real sound means the radio came alive — clear every alarm.
++              // (buffering is NOT enough: a track may buffer and then fail)
++              if (e.data === YT.PlayerState.PLAYING) {
++                this.yt.failed = false;
++                this.blocked = null;
++                this._notifiedFor = null;
++                this._recoveries = 0;
++                this._lastErrorAt = 0;
++              }
++            },
++            onError: (e) => this._onPlayerError(e),
+           },
+         });
+       } catch (e) { this.yt.failed = true; }
+@@ -60,6 +109,65 @@ export class AudioManager {
+     document.head.appendChild(tag);
+   }
+ 
++  _onPlayerError(e) {
++    const code = (e && typeof e.data === 'number') ? e.data : 0;
++    if (this.yt.failed) return; // already given up for this visit
++
++    // YouTube fires the same error several times in a burst — one is enough
++    const now = Date.now();
++    if (now - this._lastErrorAt < ERROR_THROTTLE_MS) return;
++    this._lastErrorAt = now;
++    console.info('[audio] YouTube radio error', code);
++
++    // forgive a few errors: skip a blocked/gone track or restart the
++    // playlist — maybe the rest of the uploads still play
++    if (this._recoveries < MAX_RECOVERIES && this.yt.ready && this.yt.player) {
++      this._recoveries++;
++      const embedIssue = (code === YT_ERR.EMBED_1 || code === YT_ERR.EMBED_2 || code === YT_ERR.NOT_FOUND);
++      this._retryLater(embedIssue ? 1200 : 2500, () => {
++        try {
++          if (embedIssue) this.yt.player.nextVideo();
++          else {
++            this.yt.player.loadPlaylist({ list: YT_UPLOADS_PLAYLIST, listType: 'playlist', index: 0 });
++            if (this.musicOn && this.started) this._ytStart();
++          }
++        } catch (err) { /* mid-reload — the next error tells the story */ }
++      });
++      return;
++    }
++
++    // enough. accept the silence — but say why, once per reason
++    this.yt.failed = true;
++    this.blocked = (code === YT_ERR.EMBED_1 || code === YT_ERR.EMBED_2 || code === YT_ERR.NOT_FOUND)
++      ? 'embed' : 'network';
++    this._notify(this._blockedMessage());
++  }
++
++  _blockedMessage() {
++    if (this.blocked === 'embed') {
++      return 'THE ALBUM LIVES ON YOUTUBE — EMBEDDING IS DISABLED FOR THIS CHANNEL. MUSIC STAYS SILENT HERE. (ENABLE “ALLOW EMBEDDING” IN YOUTUBE STUDIO)';
++    }
++    return 'THE ALBUM LIVES ON YOUTUBE — IT IS UNREACHABLE RIGHT NOW. MUSIC STAYS SILENT HERE.';
++  }
++
++  _retryLater(ms, fn) {
++    clearTimeout(this._recoverTimer);
++    this._recoverTimer = setTimeout(() => {
++      this._recoverTimer = null;
++      if (this.yt.player && this.musicOn && this.started) fn();
++    }, ms);
++  }
++
++  _notify(msg, force = false) {
++    console.info('[audio]', msg);
++    if (typeof this.onNotice !== 'function') return;
++    // repeat toasts only for a new reason — or on an explicit ask
++    // (the traveler pressed M and is looking for sound right now)
++    if (!force && this.blocked === this._notifiedFor) return;
++    this._notifiedFor = this.blocked;
++    try { this.onNotice(msg); } catch (e) { /* UI is optional */ }
++  }
++
+   _applyVolume() {
+     if (!this.yt.ready || !this.yt.player) return;
+     try {
+@@ -83,17 +191,28 @@ export class AudioManager {
+     if (this.musicOn) {
+       this._loadYouTube();
+       this._ytStart();
++      // the radio already knows it cannot play — say so once more, since
++      // the traveler has just arrived and missed the earlier notice
++      if (this.blocked) this._notify(this._blockedMessage(), true);
+     }
+     this._gestureRetry();
+   }
+ 
+   // If the browser still held playback after ENTER (autoplay policy edge
+-  // cases), the very next real interaction wakes the album by itself.
++  // cases) — or the radio gave up earlier and the traveler insists — the
++  // very next real interaction wakes the album by itself. A revive never
++  // re-toasts: if it fails again, the reason has not changed.
+   _gestureRetry() {
+     if (this._retryBound) return;
+     this._retryBound = true;
+     const wake = () => {
+-      if (this.musicOn && this.started) this._ytStart();
++      if (!this.musicOn || !this.started || !this.yt.ready || !this.yt.player) return;
++      if (this.yt.failed) {
++        this.yt.failed = false;     // one honest try per gesture
++        this._recoveries = 0;
++        this._lastErrorAt = 0;
++      }
++      this._ytStart();
+     };
+     window.addEventListener('pointerdown', wake, { passive: true });
+     window.addEventListener('keydown', wake, { passive: true });
+@@ -112,6 +231,9 @@ export class AudioManager {
+       this.started = true;
+       this._loadYouTube();
+       this._ytStart();
++      // the radio knows why it is silent — repeat it for whoever just
++      // pressed the button looking for sound
++      if (this.blocked) this._notify(this._blockedMessage(), true);
+     } else {
+       if (this.yt.player && this.yt.ready) {
+         try { this.yt.player.pauseVideo(); } catch (e) {}
+diff --git a/src/main.js b/src/main.js
+index a7a0e38..f23f2c9 100644
+--- a/src/main.js
++++ b/src/main.js
+@@ -137,6 +137,9 @@ loading.set(0.68, 'LISTENING TO THE SUN');
+ // ---------------------------------------------------------------- interfaces
+ const hud = new HUD();
+ const audio = new AudioManager();
++// the radio explains its own silence: embedding disabled, YouTube
++// unreachable — one calm line instead of quiet that looks like a bug
++audio.onNotice = (msg) => hud.toast(msg, 7000);
+ const menu = new Menu(collection, audio);
+ const intro = new Intro();
+ 
+@@ -282,10 +285,13 @@ flight.onToggleSound = () => {
+ const VOL_LEVELS = [1, 0.6, 0.3, 0];
+ let volIdx = parseInt(localStorage.getItem('ibonarium-vol-level') ?? '0', 10);
+ if (!(volIdx >= 0 && volIdx < VOL_LEVELS.length)) volIdx = 0;
+-function applyVolumeLevel() {
++function applyVolumeLevel(fromUser = false) {
+   const v = VOL_LEVELS[volIdx];
+   audio.setMusicVolume(0.7 * v);
+-  if (v > 0 && !audio.musicOn) menu.setMusicLabel(audio.toggleMusic());
++  // the album switch (menu 05 / key M) is the master: a stored non-zero
++  // dock level must not switch the music back on at boot — but an explicit
++  // speaker tap on the dock asks for sound, so it may
++  if (v > 0 && !audio.musicOn && fromUser) menu.setMusicLabel(audio.toggleMusic());
+   localStorage.setItem('ibonarium-vol-level', String(volIdx));
+   const icon = document.getElementById('vol-icon');
+   if (icon) icon.innerHTML = v === 0 ? '&#128263;' : '&#128266;';
+@@ -296,7 +302,7 @@ const musicBtn = document.getElementById('dock-music');
+ if (musicBtn) {
+   musicBtn.addEventListener('click', () => {
+     volIdx = (volIdx + 1) % VOL_LEVELS.length;
+-    applyVolumeLevel();
++    applyVolumeLevel(true);
+     hud.toast(VOL_LEVELS[volIdx] === 0 ? 'ALBUM SILENT' : `ALBUM VOLUME — ${Math.round(VOL_LEVELS[volIdx] * 100)}%`, 1500);
+   });
+   applyVolumeLevel();
