@@ -174,6 +174,16 @@ function hintMutedAlbum() {
   setTimeout(() => hud.toast('THE ALBUM IS MUTED — PRESS M (OR MENU · 05 MUSIC) TO TURN IT ON', 7000), 8500);
 }
 
+// zero volume is the "Safari plays, Chrome is silent" trap: the radio is
+// healthy, the menu says MUSIC ON — and not a sound is heard, because
+// localStorage (per-browser!) holds album volume 0. Same 8.5s delay.
+let volHintShown = false;
+function hintZeroVolume() {
+  if (!audio.musicOn || audio.musicVol > 0.01 || volHintShown) return;
+  volHintShown = true;
+  setTimeout(() => hud.toast('THE ALBUM VOLUME IS MUTED — PRESS M TWICE (OFF, THEN ON) TO RESTORE IT', 7000), 8500);
+}
+
 function enterFlight(autopilot = false) {
   flight.setMode(autopilot ? 'tour' : 'flight');
   if (autopilot) document.body.classList.add('ap-on'); // autopilot is one-way
@@ -182,6 +192,7 @@ function enterFlight(autopilot = false) {
   // the music wakes the moment the traveler appears in the world
   audio.startWorld();
   hintMutedAlbum();
+  hintZeroVolume();
   quest.begin();
   // the display stays awake while the traveler is inside the universe
   requestWakeLock();
@@ -214,6 +225,7 @@ menu.onFlyTo = (id) => {
   menu.hide();
   audio.startWorld();
   hintMutedAlbum();
+  hintZeroVolume();
   quest.begin();
   const pose = fitPose(item);
   const dist = camera.position.distanceTo(item.obj.position);

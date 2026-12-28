@@ -176,6 +176,13 @@ the galaxy counter (I, II, III…) remembers your jumps.
   4. **The gesture.** The album starts from the menu click (**01
      AUTOPILOT** or **02 RESUME FLIGHT**) — an open-but-untouched page
      stays silent by browser rules.
+  5. **Volume stuck at zero.** A saved album volume of **0%** makes the
+     radio play silently — no errors, no notices, and the menu still says
+     MUSIC ON. This also explains "silent in Chrome, plays in Safari":
+     localStorage is per-browser. Press **M twice** (off, then on) — the
+     volume restores to 70% — or reset the switch on `music-check.html`.
+     Also check Chrome's per-site sound: 🔒 icon in the address bar →
+     **Site settings → Sound** — a muted site plays videos silently.
 - Volume: the menu item **05 MUSIC ON/OFF** (or key **M**) switches the
   album, and the small speaker button on the dock (phones) cycles
   **louder → quieter → mute**. The level is remembered in localStorage.

@@ -45,6 +45,8 @@ export class AudioManager {
     this._recoverTimer = null;
     this._lastErrorAt = 0;
     this._notifiedFor = null;   // the blocked-value the toast already told
+    this._startWatchdog = null; // waits for the first sound after playVideo()
+    this._startHintShown = false;
 
     // wire in main.js: audio.onNotice = (msg) => hud.toast(msg, 7000);
     this.onNotice = null;
@@ -99,6 +101,8 @@ export class AudioManager {
                 this._notifiedFor = null;
                 this._recoveries = 0;
                 this._lastErrorAt = 0;
+                clearTimeout(this._startWatchdog);
+                this._startWatchdog = null;
               }
             },
             onError: (e) => this._onPlayerError(e),
@@ -180,12 +184,33 @@ export class AudioManager {
     try {
       this._applyVolume();
       this.yt.player.playVideo();
+      this._armStartWatchdog();
       return true;
     } catch (e) { return false; }
   }
 
+  // A browser can hold the album back silently: Chrome sometimes blocks
+  // autoplay with sound even after a click, and a site-level mute plays
+  // the video without any sound — neither fires onError. If 8s after
+  // playVideo() there is neither sound, buffering nor an error, say it.
+  _armStartWatchdog() {
+    clearTimeout(this._startWatchdog);
+    this._startWatchdog = setTimeout(() => {
+      this._startWatchdog = null;
+      if (!this.started || !this.musicOn || this.yt.failed || this.blocked) return;
+      let state = null;
+      try { state = this.yt.player.getPlayerState(); } catch (e) { /* gone */ }
+      if (state === YT.PlayerState.PLAYING || state === YT.PlayerState.BUFFERING) return;
+      if (this._startHintShown) return;
+      this._startHintShown = true;
+      this._notify('THE ALBUM DID NOT START — CLICK ANYWHERE IN THE GALLERY TO WAKE IT. IF IT STAYS SILENT, OPEN music-check.html', true);
+    }, 8000);
+  }
+
   /* ================= public control ================= */
   // Called from the ENTER UNIVERSE click — a real user gesture, so playback is allowed.
+  // (volume-zero and music-off hints live in main.js — they must wait out
+  // the quest greeting's toast; AudioManager keeps the error-side notices.)
   startWorld() {
     this.started = true;
     if (this.musicOn) {
@@ -229,6 +254,12 @@ export class AudioManager {
     localStorage.setItem('ibonarium-music-on', this.musicOn ? '1' : '0');
     if (this.musicOn) {
       this.started = true;
+      // M ON must always be audible: a zero volume (e.g. left by the dock
+      // mute on another visit) would silently eat the sound again
+      if (this.musicVol <= 0.01) {
+        this.musicVol = 0.7;
+        localStorage.setItem('ibonarium-music-vol', String(this.musicVol));
+      }
       this._loadYouTube();
       this._ytStart();
       // the radio knows why it is silent — repeat it for whoever just
